@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SubLeak Studio — Offline tools that don't charge you rent.</title>
+<meta name="description" content="5 single-file HTML apps for privacy and money. Zero login, zero bank linking, zero servers. Pay once on Gumroad, own forever. 100% local.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0B1220">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="SubLeak Studio">
+
+<!-- Deployed on GitHub Pages: https://evesea0828-ops.github.io/webapp/ -->
+<link rel="canonical" href="https://evesea0828-ops.github.io/webapp/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-size='18' font-weight='800' fill='white' font-family='Arial,sans-serif'%3ES%3C/text%3E%3C/svg%3E">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SubLeak Studio">
+<meta property="og:title" content="SubLeak Studio — Offline tools that don't charge you rent.">
+<meta property="og:description" content="5 single-file HTML apps for privacy and money. Zero login, zero bank linking, zero servers. Pay once on Gumroad, own forever.">
+<meta property="og:url" content="https://evesea0828-ops.github.io/webapp/">
+<meta property="og:image" content="https://evesea0828-ops.github.io/webapp/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SubLeak Studio — 5 offline single-file HTML apps. Pay once, own forever.">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@subleakstudio">
+<meta name="twitter:title" content="SubLeak Studio — Offline tools that don't charge you rent.">
+<meta name="twitter:description" content="5 single-file HTML apps. Zero login. Zero bank linking. Zero servers. Pay once, own forever.">
+<meta name="twitter:image" content="https://evesea0828-ops.github.io/webapp/assets/og-cover.png">
+<meta name="twitter:image:alt" content="SubLeak Studio — 5 offline single-file HTML apps. Pay once, own forever.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://evesea0828-ops.github.io/webapp/#website",
+      "name": "SubLeak Studio",
+      "url": "https://evesea0828-ops.github.io/webapp/",
+      "description": "5 single-file offline HTML apps for privacy and money. Zero login, zero servers. Pay once, own forever.",
+      "publisher": { "@type": "Organization", "name": "SubLeak Studio", "url": "https://evesea.gumroad.com" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "RedactBox V2.0",
+      "alternateName": "RedactBox — Offline AI Privacy Mask & Unmask Tool",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "Any modern web browser (macOS, Windows, iOS, Android)",
+      "description": "Scrub emails, phones, cards, SSNs, API keys and custom names locally before pasting into ChatGPT or Claude — then unmask the reply back to the originals in one click. 0 bytes uploaded.",
+      "url": "https://evesea.gumroad.com/l/redactbox",
+      "image": "assets/redactbox-demo.gif",
+      "brand": { "@type": "Brand", "name": "SubLeak Studio" },
+      "offers": { "@type": "Offer", "price": "15", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://evesea.gumroad.com/l/redactbox" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "FreelanceRate V2.0",
+      "alternateName": "FreelanceRate — Rate Calculator, Quote Builder & Invoice Generator",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any modern web browser (macOS, Windows, iOS, Android)",
+      "description": "Reverse-calculate your true hourly rate, stress-test project quotes against lowball offers and turn accepted quotes into clean A4 PDF invoices. Launching soon.",
+      "brand": { "@type": "Brand", "name": "SubLeak Studio" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "DebtFree V2.0",
+      "alternateName": "DebtFree — Debt Payoff, Refinance & Credit Recovery App",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any modern web browser (macOS, Windows, iOS, Android)",
+      "description": "Compare Avalanche, Snowball and Credit-Boost payoff plans side by side, test whether refinancing saves money after fees and track credit utilization from 30% to 10% — 100% offline.",
+      "url": "https://evesea.gumroad.com/l/debtfree",
+      "image": "assets/debtfree-demo.gif",
+      "brand": { "@type": "Brand", "name": "SubLeak Studio" },
+      "offers": { "@type": "Offer", "price": "12", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://evesea.gumroad.com/l/debtfree" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "SubLeak V2.0",
+      "alternateName": "SubLeak — Private Subscription Audit & Opportunity Cost App",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any modern web browser (macOS, Windows, iOS, Android)",
+      "description": "Audit recurring subscriptions from your bank or card CSV locally, spot price hikes and duplicates, and see the opportunity cost of keeping them. Zero bank login, zero servers.",
+      "url": "https://evesea.gumroad.com/l/subleak",
+      "image": "assets/subleak-demo.gif",
+      "brand": { "@type": "Brand", "name": "SubLeak Studio" },
+      "offers": { "@type": "Offer", "price": "9", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://evesea.gumroad.com/l/subleak" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "LifeTimePrice V2.0",
+      "alternateName": "LifeTimePrice — True Cost in Work Hours & Future Value",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any modern web browser (macOS, Windows, iOS, Android)",
+      "description": "Convert any price into real hours of your life, 10- and 20-year invested value and a 24-hour cooldown vault. 100% local.",
+      "url": "https://evesea.gumroad.com/l/lifetimeprice",
+      "image": "assets/lifetimeprice-demo.gif",
+      "brand": { "@type": "Brand", "name": "SubLeak Studio" },
+      "offers": { "@type": "Offer", "price": "9", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://evesea.gumroad.com/l/lifetimeprice" }
+    }
+  ]
+}
+</script>
+
+<style>
+:root{
+  --bg:#0B1220;
+  --panel:#111A2C;
+  --panel-2:#0E1626;
+  --line:#1E2C44;
+  --line-2:#24334D;
+  --ink:#F8FAFC;
+  --sub:#CBD5E1;
+  --muted:#94A3B8;
+  --dim:#64748B;
+  --indigo:#4F46E5;
+  --indigo-l:#818CF8;
+  --emerald:#10B981;
+  --emerald-l:#34D399;
+  --sky:#38BDF8;
+  --amber:#F59E0B;
+  --amber-l:#FBBF24;
+  --radius:22px;
+  --wrap:1120px;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 640px at 88% -8%, rgba(79,70,229,.22), transparent 62%),
+    radial-gradient(900px 560px at -12% 12%, rgba(16,185,129,.13), transparent 62%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+:focus-visible{outline:2px solid #A5B4FC;outline-offset:3px;border-radius:6px}
+code{font-family:var(--mono);font-size:.88em;padding:.1em .38em;border-radius:6px;background:rgba(148,163,184,.13);color:#E2E8F0;white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;padding:10px 16px;border-radius:10px;background:var(--emerald);color:#04130d;font-weight:700;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+.wrap{width:min(100% - 40px, var(--wrap));margin-inline:auto}
+@media (max-width:560px){ .wrap{width:min(100% - 32px, var(--wrap))} }
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:.9em 1.4em;border-radius:14px;border:1px solid transparent;font-family:inherit;font-size:1rem;font-weight:700;line-height:1.1;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .16s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, filter .2s ease}
+.btn:active{transform:translateY(1px)}
+.btn .ico{width:18px;height:18px;flex:none}
+.btn-primary{background:linear-gradient(180deg,#3DDC97,#10B981);color:#03130c;box-shadow:0 12px 30px -10px rgba(16,185,129,.65), inset 0 1px 0 rgba(255,255,255,.38)}
+.btn-primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.04);border-color:var(--line-2);color:var(--ink)}
+.btn-ghost:hover{border-color:rgba(129,140,248,.7);background:rgba(79,70,229,.16);transform:translateY(-1px)}
+.btn-sm{padding:.62em 1.05em;font-size:.9rem;border-radius:11px}
+
+/* ---------- header ---------- */
+.site-header{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(36,51,77,.55)}
+.nav{display:flex;align-items:center;gap:22px;height:68px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.04rem;letter-spacing:-.02em;white-space:nowrap}
+.brand .mark{width:30px;height:30px;flex:none}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{padding:8px 12px;border-radius:9px;text-decoration:none;color:var(--muted);font-size:.93rem;font-weight:600;transition:color .15s, background .15s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.nav-cta{margin-left:6px}
+@media (max-width:860px){
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto}
+}
+@media (max-width:400px){
+  .nav{gap:10px}
+  .brand{gap:8px}
+  .brand .mark{width:26px;height:26px}
+  .brand span{font-size:.9rem}
+  .btn-sm{padding:.56em .8em;font-size:.8rem}
+  .wrap{width:calc(100% - 28px)}
+  .eyebrow{font-size:.66rem;letter-spacing:.05em;padding:.38rem .7rem}
+  .btn{white-space:normal;text-align:center}
+  .bundle-card{padding:22px 18px}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:clamp(52px,8vw,98px) 0 clamp(44px,6vw,76px);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(148,163,184,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.075) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 82% 70% at 50% 0%,#000 22%,transparent 74%);
+  mask-image:radial-gradient(ellipse 82% 70% at 50% 0%,#000 22%,transparent 74%);
+}
+.hero-glow{position:absolute;right:-14%;top:-30%;width:66vw;height:66vw;max-width:820px;max-height:820px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle, rgba(79,70,229,.34), rgba(56,189,248,.10) 42%, transparent 68%);
+}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(30px,4.5vw,60px);align-items:center}
+.eyebrow{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.55rem;padding:.42rem .85rem;border-radius:999px;border:1px solid rgba(52,211,153,.32);background:rgba(16,185,129,.09);color:#6EE7B7;font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;max-width:100%}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.18);flex:none}
+h1{margin-top:20px;font-size:clamp(2.45rem,5.4vw,4.25rem);line-height:1.04;letter-spacing:-.042em;font-weight:800;text-wrap:balance}
+.grad{background:linear-gradient(94deg,#A5B4FC 0%,#38BDF8 36%,#34D399 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin-top:20px;font-size:clamp(1.06rem,.45vw + .95rem,1.26rem);line-height:1.55;color:var(--sub);max-width:34em}
+.lead strong{color:var(--ink);font-weight:700}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.trust{display:flex;flex-wrap:wrap;gap:9px 18px;margin-top:26px;font-size:.9rem;color:var(--muted)}
+.trust li{display:inline-flex;align-items:center;gap:7px}
+.trust .ico{width:15px;height:15px;color:#34D399;flex:none}
+
+/* hero file card art */
+.hero-art{position:relative}
+.file-card{position:relative;background:linear-gradient(180deg,#141f37,#0c1425);border:1px solid var(--line-2);border-radius:20px;padding:16px;box-shadow:0 36px 70px -34px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);transform:rotate(.6deg)}
+.file-top{display:flex;align-items:center;gap:7px;padding:2px 4px 12px}
+.file-top .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.file-path{margin-left:8px;font-family:var(--mono);font-size:.7rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-pill{margin-left:auto;padding:3px 8px;border-radius:999px;border:1px solid rgba(52,211,153,.35);background:rgba(16,185,129,.1);color:#6EE7B7;font-size:.66rem;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.file-list{display:grid;gap:6px}
+.file-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;background:rgba(11,18,32,.66);border:1px solid rgba(36,51,77,.6);min-width:0}
+.f-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:.76rem;font-weight:800;color:#06131b;background:var(--c)}
+.f-name{font-family:var(--mono);font-size:.74rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.f-size{margin-left:auto;flex:none;font-family:var(--mono);font-size:.68rem;color:var(--dim);white-space:nowrap}
+.file-foot{display:flex;align-items:center;gap:9px;padding:12px 6px 2px;font-size:.78rem;color:var(--muted)}
+.pulse{width:8px;height:8px;border-radius:50%;background:#34D399;flex:none;box-shadow:0 0 0 0 rgba(52,211,153,.5);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-art{max-width:560px}
+}
+@media (max-width:480px){
+  .file-card{padding:12px;transform:none}
+  .f-name{font-size:.68rem}
+  .file-path{display:none}
+  .file-pill{margin-left:auto}
+}
+
+/* ---------- sections ---------- */
+section[id]{scroll-margin-top:84px}
+.section{padding:clamp(50px,7vw,92px) 0}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#A5B4FC}
+.kicker::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor;opacity:.7}
+.kicker--emerald{color:#6EE7B7}
+.kicker--amber{color:#FCD34D}
+.kicker--sky{color:#7DD3FC}
+h2{margin-top:14px;font-size:clamp(1.85rem,3.3vw,2.65rem);line-height:1.1;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+.sec-lead{margin-top:14px;max-width:62ch;color:var(--sub);font-size:1.04rem;line-height:1.62}
+.sec-head{margin-bottom:32px}
+
+/* ---------- showcase cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card{position:relative;--accent:#34D399;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(19,29,51,.95),rgba(13,21,39,.96));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:3;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.6;pointer-events:none}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 52%, transparent);box-shadow:0 26px 56px -30px color-mix(in srgb,var(--accent) 60%, transparent)}
+.card--featured{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr)}
+.card--rb{--accent:#2DD4BF}
+.card--fr{--accent:#38BDF8}
+.card--df{--accent:#818CF8}
+.card--sl{--accent:#10B981}
+.card--ltp{--accent:#FBBF24}
+.card-media{position:relative;background:#0A1120}
+.card--featured .card-media{align-self:stretch;display:flex;align-items:center}
+.card-body{display:flex;flex-direction:column;padding:clamp(20px,2.3vw,28px);min-width:0}
+.card--featured .card-body{padding:clamp(24px,2.8vw,36px)}
+.badge{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;margin-bottom:13px;padding:6px 10px;border-radius:8px;font-size:.66rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);background:rgba(11,18,32,.82);border:1px solid color-mix(in srgb,var(--accent) 55%, transparent)}
+.badge--flag{background:linear-gradient(90deg,#10B981,#34D399);color:#03130c;border-color:transparent}
+.badge--soon{background:linear-gradient(90deg,#F59E0B,#FBBF24);color:#1a1204;border-color:transparent}
+.shot{position:relative;width:100%;aspect-ratio:960/540;background:#0A1120;overflow:hidden}
+.shot .poster{position:absolute;inset:0;width:100%;height:100%}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot img[hidden]{display:none}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.card-title{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.028em;line-height:1.2}
+.card--featured .card-title{font-size:clamp(1.6rem,2.4vw,1.95rem)}
+.ver{display:inline-block;margin-left:5px;padding:2px 7px;border-radius:6px;border:1px solid color-mix(in srgb,var(--accent) 45%, transparent);color:var(--accent);font-size:.64rem;font-weight:800;letter-spacing:.06em;vertical-align:middle;transform:translateY(-3px);white-space:nowrap}
+.price{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card--featured .price{font-size:2rem}
+.price small{font-size:.62em;font-weight:700;color:var(--muted);margin-left:1px}
+.price-note{display:inline-block;margin-left:6px;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--amber-l);vertical-align:middle}
+.card-sub{margin-top:2px;font-size:.82rem;font-weight:700;letter-spacing:.01em;color:var(--accent)}
+.card-desc{margin-top:10px;color:var(--sub);font-size:.97rem;line-height:1.6}
+.card--featured .card-desc{font-size:1.03rem}
+.feat{display:grid;gap:9px;margin-top:15px;font-size:.9rem;color:var(--sub)}
+.feat li{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;line-height:1.5}
+.feat .ico{width:16px;height:16px;margin-top:4px;color:var(--accent);flex:none}
+.feat strong{color:var(--ink);font-weight:700}
+.card-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:auto;padding-top:20px}
+.card-foot .meta{font-size:.78rem;color:var(--dim);line-height:1.45}
+.soon-note{margin-top:12px;padding:10px 12px;border-radius:11px;border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.08);color:#FDE68A;font-size:.83rem;line-height:1.5}
+.soon-note a{color:#FCD34D;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .card--featured{grid-template-columns:1fr}
+}
+
+/* ---------- why / pillars / compare ---------- */
+.why{border-top:1px solid rgba(36,51,77,.55)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.pillar{background:rgba(17,26,44,.58);border:1px solid var(--line);border-radius:18px;padding:22px}
+.pillar .p-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--c-line);background:var(--c-bg);color:var(--c)}
+.pillar .p-ico svg{width:20px;height:20px}
+.pillar h3{margin-top:15px;font-size:1.05rem;font-weight:800;letter-spacing:-.015em}
+.pillar p{margin-top:6px;font-size:.92rem;line-height:1.55;color:var(--muted)}
+@media (max-width:820px){ .pillars{grid-template-columns:1fr} }
+
+.compare{margin-top:28px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(13,21,39,.7)}
+.compare table{width:100%;border-collapse:collapse;font-size:.94rem}
+.compare caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.compare th,.compare td{padding:14px 20px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(36,51,77,.55)}
+.compare thead th{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:rgba(17,26,44,.9)}
+.compare thead th:nth-child(2){color:#94A3B8}
+.compare thead th:nth-child(3){color:#6EE7B7}
+.compare tbody tr:last-child > *{border-bottom:0}
+.compare tbody th{padding:14px 20px;text-align:left;vertical-align:top;font-weight:700;color:var(--ink);width:23%}
+.cell{display:inline-flex;gap:8px;align-items:flex-start;line-height:1.45}
+.cell .ico{width:16px;height:16px;margin-top:3px;flex:none}
+.t-saas{color:var(--muted)}
+.t-saas .ico{color:#F87171}
+.t-sub{color:var(--ink);font-weight:600}
+.t-sub .ico{color:#34D399}
+@media (max-width:680px){
+  .compare{border:0;background:none;border-radius:0}
+  .compare table,.compare tbody,.compare tr,.compare td,.compare th{display:block;width:100%}
+  .compare thead{display:none}
+  .compare tr{margin-bottom:12px;border:1px solid var(--line);border-radius:16px;background:rgba(13,21,39,.7);padding:14px 16px}
+  .compare td,.compare tbody th{border:0;padding:4px 0;width:auto}
+  .compare tbody th{padding-top:0;padding-bottom:6px;font-size:1.02rem}
+  .compare td[data-label]::before{content:attr(data-label);display:block;margin:8px 0 2px;font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .compare td[data-label="SubLeak Studio"]::before{color:#6EE7B7}
+}
+.fine{margin-top:14px;font-size:.8rem;color:var(--dim);max-width:72ch;line-height:1.55}
+
+/* ---------- bundle ---------- */
+.bundle{padding:0 0 clamp(20px,3vw,36px)}
+.bundle-card{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);gap:clamp(22px,3vw,40px);align-items:center;padding:clamp(24px,3.6vw,44px);border-radius:26px;border:1px solid rgba(129,140,248,.42);
+  background:
+    radial-gradient(620px 300px at 100% 0%, rgba(79,70,229,.36), transparent 70%),
+    radial-gradient(420px 280px at 0% 100%, rgba(16,185,129,.2), transparent 70%),
+    #101A2F;}
+.bundle-lead{margin-top:12px;color:var(--sub);font-size:1rem;line-height:1.6;max-width:56ch}
+.bundle-lead strong{color:var(--ink)}
+.bundle-price{text-align:center;padding:22px 16px;border-radius:18px;border:1px dashed rgba(129,140,248,.55);background:rgba(11,18,32,.58)}
+.soon-tag{display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);color:#FCD34D;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.bp-row{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-top:10px}
+.bp-now{font-size:clamp(2.7rem,5vw,3.7rem);font-weight:800;letter-spacing:-.045em;line-height:1}
+.bp-was{color:var(--muted);font-size:.86rem;line-height:1.3;text-align:left}
+.bp-was s{font-size:1.05rem;font-weight:700;color:#94A3B8}
+.bp-save{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7;font-size:.8rem;font-weight:800}
+@media (max-width:860px){ .bundle-card{grid-template-columns:minmax(0,1fr)} }
+.bundle-card > *{min-width:0}
+
+/* ---------- faq ---------- */
+.faq-list{margin-top:26px;max-width:880px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(13,21,39,.65)}
+.faq-item{border-bottom:1px solid rgba(36,51,77,.6)}
+.faq-item:last-child{border-bottom:0}
+.faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;cursor:pointer;font-weight:700;font-size:1rem;letter-spacing:-.012em;color:var(--ink);transition:background .15s}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:hover{background:rgba(255,255,255,.025)}
+.faq-item summary::after{content:"+";flex:none;width:26px;height:26px;line-height:24px;text-align:center;border-radius:8px;border:1px solid var(--line-2);color:var(--muted);font-weight:600;font-size:1.1rem;transition:background .2s, color .2s, border-color .2s}
+.faq-item[open] summary::after{content:"−";color:#6EE7B7;border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.1)}
+.faq-a{padding:0 22px 20px;max-width:74ch;color:var(--sub);font-size:.95rem;line-height:1.68}
+.faq-a a{color:#7DD3FC;text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- final cta ---------- */
+.final{position:relative;padding:clamp(58px,8vw,104px) 0;text-align:center;border-top:1px solid rgba(36,51,77,.55);
+  background:radial-gradient(720px 340px at 50% 105%, rgba(79,70,229,.3), transparent 70%)}
+.final .cta-row{justify-content:center}
+.final p{margin:14px auto 0;max-width:46ch;color:var(--sub);font-size:1.05rem}
+
+/* ---------- footer ---------- */
+.site-footer{border-top:1px solid rgba(36,51,77,.55);padding:34px 0 44px;background:rgba(8,13,24,.6)}
+.footer-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px}
+.footer-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.94rem;color:var(--sub)}
+.footer-brand .mark{width:26px;height:26px;flex:none}
+.footer-links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem}
+.footer-links a{color:var(--muted);text-decoration:none}
+.footer-links a:hover{color:var(--ink)}
+.footer-note{margin-top:18px;font-size:.8rem;color:var(--dim);line-height:1.6}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .card:hover,.btn:hover{transform:none}
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- inline icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.3 3 7.8 7 9.8 4-2 7-5.5 7-9.8V5.8L12 3Z"/><path d="m9 12.2 2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></symbol>
+    <symbol id="i-wifioff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 4.6-2.6"/><path d="M15.9 10.2a10 10 0 0 1 3.1 2.7"/><path d="M2 8.8a15 15 0 0 1 4.1-2.5"/><path d="M10.5 5.1A15 15 0 0 1 22 8.8"/><path d="M12 20h.01"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="SubLeak Studio — back to top">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="lg-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>
+        <rect width="32" height="32" rx="9" fill="url(#lg-brand)"/>
+        <path d="M16 5.6 24.2 8.7v6.1c0 4.4-3.2 7.9-8.2 9.9-5-2-8.2-5.5-8.2-9.9V8.7L16 5.6Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" opacity=".92"/>
+        <text x="16" y="21.4" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff" font-family="Inter, Arial, sans-serif">S</text>
+      </svg>
+      <span>SubLeak Studio</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#tools">Tools</a>
+      <a href="#why">Why offline</a>
+      <a href="#bundle">Bundle</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="https://evesea.gumroad.com" target="_blank" rel="noopener">View on Gumroad</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="dot"></span>SubLeak Studio · 5 offline apps · V2.0</span>
+        <h1 id="hero-title">Offline tools that <span class="grad">don't charge you rent.</span></h1>
+        <p class="lead">5 single-file HTML apps. Zero login. Zero bank linking. Zero servers. <strong>Pay once, own forever.</strong></p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://evesea.gumroad.com" target="_blank" rel="noopener">
+            View on Gumroad
+            <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#tools">Explore all 5 tools</a>
+        </div>
+        <ul class="trust">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Works 100% offline</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Mac · Windows · iPhone · Android</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>English / 한국어</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Instant download</li>
+        </ul>
+      </div>
+
+      <aside class="hero-art" aria-hidden="true">
+        <div class="file-card">
+          <div class="file-top">
+            <span class="dot" style="background:#F87171"></span>
+            <span class="dot" style="background:#FBBF24"></span>
+            <span class="dot" style="background:#34D399"></span>
+            <span class="file-path">your-device / downloads /</span>
+            <span class="file-pill">0 requests</span>
+          </div>
+          <ul class="file-list">
+            <li><span class="f-ico" style="--c:#2DD4BF">R</span><span class="f-name">RedactBox-AI-Privacy-Tool.html</span><span class="f-size">109 KB</span></li>
+            <li><span class="f-ico" style="--c:#38BDF8">F</span><span class="f-name">FreelanceRate-App.html</span><span class="f-size">149 KB</span></li>
+            <li><span class="f-ico" style="--c:#818CF8">D</span><span class="f-name">DebtFree-Payoff-Refinance-App.html</span><span class="f-size">107 KB</span></li>
+            <li><span class="f-ico" style="--c:#10B981">S</span><span class="f-name">SubLeak-Subscription-Audit-App.html</span><span class="f-size">100 KB</span></li>
+            <li><span class="f-ico" style="--c:#FBBF24">L</span><span class="f-name">LifeTimePrice-App.html</span><span class="f-size">124 KB</span></li>
+          </ul>
+          <div class="file-foot"><span class="pulse"></span><span>Double-click any file. It just works — offline.</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 5-APP SHOWCASE ============ -->
+  <section class="section" id="tools" aria-labelledby="tools-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker kicker--emerald">The collection</span>
+        <h2 id="tools-title">Five single-file apps. Honest prices. Yours forever.</h2>
+        <p class="sec-lead">Every app runs entirely in your browser from one <code>.html</code> file. Buy any one on Gumroad — no account, no subscription, no upload. New here? Start with the flagship, RedactBox.</p>
+      </div>
+
+      <div class="grid">
+
+        <!-- 1. RedactBox (featured) -->
+        <article class="card card--rb card--featured" id="redactbox" aria-labelledby="t-rb">
+          <div class="card-media">
+            <div class="shot">
+              <svg class="poster" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+                <defs>
+                  <linearGradient id="rb-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a24"/><stop offset=".5" stop-color="#0B1220"/><stop offset="1" stop-color="#0d1730"/></linearGradient>
+                  <radialGradient id="rb-g1" cx=".12" cy=".05" r=".8"><stop offset="0" stop-color="#2DD4BF" stop-opacity=".34"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="rb-g2" cx=".95" cy=".95" r=".7"><stop offset="0" stop-color="#4F46E5" stop-opacity=".32"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="960" height="540" fill="url(#rb-bg)"/>
+                <rect width="960" height="540" fill="url(#rb-g1)"/>
+                <rect width="960" height="540" fill="url(#rb-g2)"/>
+                <rect x="44" y="32" width="200" height="36" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <rect x="56" y="42" width="17" height="17" rx="5" fill="#2DD4BF"/>
+                <text x="64.5" y="55" font-size="11" font-weight="800" fill="#062a26">R</text>
+                <text x="82" y="56" font-size="15" font-weight="700" fill="#F8FAFC">RedactBox <tspan fill="#2DD4BF">V2.0</tspan></text>
+                <text x="44" y="128" font-size="30" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">Mask it locally.</text>
+                <text x="44" y="166" font-size="30" font-weight="800" fill="#34D399" letter-spacing="-0.5">Paste it safely.</text>
+                <text x="44" y="196" font-size="14" fill="#94A3B8">Your email, phone and API keys never leave your device.</text>
+                <rect x="44" y="220" width="560" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <text x="66" y="250" font-size="11" font-weight="700" letter-spacing="1.6" fill="#64748B">PASTED INTO CHATGPT — ORIGINAL</text>
+                <rect x="66" y="264" width="250" height="36" rx="9" fill="#2a1618" stroke="#7f1d1d"/>
+                <text x="80" y="288" font-size="15" fill="#FCA5A5">john@acme.com</text>
+                <text x="330" y="289" font-size="18" fill="#34D399">→</text>
+                <rect x="362" y="264" width="218" height="36" rx="9" fill="#0f2e26" stroke="#10B981"/>
+                <text x="376" y="288" font-size="15" fill="#6EE7B7">[EMAIL_1]</text>
+                <rect x="66" y="308" width="250" height="36" rx="9" fill="#2a1618" stroke="#7f1d1d"/>
+                <text x="80" y="332" font-size="15" fill="#FCA5A5">415-555-2671</text>
+                <text x="330" y="333" font-size="18" fill="#34D399">→</text>
+                <rect x="362" y="308" width="218" height="36" rx="9" fill="#0f2e26" stroke="#10B981"/>
+                <text x="376" y="332" font-size="15" fill="#6EE7B7">[PHONE_1]</text>
+                <rect x="66" y="352" width="250" height="36" rx="9" fill="#2a1618" stroke="#7f1d1d"/>
+                <text x="80" y="376" font-size="15" fill="#FCA5A5">sk-live-9f8a…</text>
+                <text x="330" y="377" font-size="18" fill="#34D399">→</text>
+                <rect x="362" y="352" width="218" height="36" rx="9" fill="#0f2e26" stroke="#10B981"/>
+                <text x="376" y="376" font-size="15" fill="#6EE7B7">[SECRET_1]</text>
+                <text x="66" y="436" font-size="13" fill="#6EE7B7">● 4 items masked in 0.01 s · 0 bytes uploaded</text>
+                <rect x="628" y="220" width="288" height="248" rx="18" fill="#0f1a2e" stroke="#24334d"/>
+                <circle cx="772" cy="302" r="36" fill="#0f2e26" stroke="#10B981" stroke-width="1.5"/>
+                <path d="M772 282l16 6v11c0 9-6.5 15.5-16 19-9.5-3.5-16-10-16-19v-11l16-6z" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M765 302l5 5 9-10" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="772" y="382" text-anchor="middle" font-size="27" font-weight="800" fill="#F8FAFC">0 bytes</text>
+                <text x="772" y="406" text-anchor="middle" font-size="14" fill="#94A3B8">uploaded — ever</text>
+                <text x="772" y="442" text-anchor="middle" font-size="11.5" fill="#64748B">10 rules · batch scrub · audit receipt</text>
+                <text x="44" y="508" font-size="12" fill="#64748B">Offline AI privacy mask &amp; unmask · single HTML file · EN / 한국어</text>
+                <text x="916" y="508" text-anchor="end" font-size="12" fill="#475569">SubLeak Studio</text>
+              </svg>
+              <img class="shot-img" src="assets/redactbox-demo.gif" width="960" height="540" loading="lazy" decoding="async" alt="RedactBox V2.0 demo: masking names, emails, phone numbers and API keys locally before pasting into ChatGPT, then unmasking the AI reply back to the originals">
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge badge--flag">★ FLAGSHIP · AI PRIVACY</span>
+            <div class="card-head">
+              <h3 class="card-title" id="t-rb">RedactBox <span class="ver">V2.0</span></h3>
+              <span class="price">$15<small>+</small></span>
+            </div>
+            <p class="card-sub">Offline AI Privacy Mask &amp; Unmask Tool</p>
+            <p class="card-desc">Scrub emails, phones, cards, SSNs, API keys and custom names locally before pasting into ChatGPT or Claude — then unmask the AI's reply back to the exact originals in one click. 0 bytes uploaded.</p>
+            <ul class="feat">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>10 auto-detection rules</strong> — emails, phones (US/KR/intl), Luhn-checked cards, US SSN, Korean RRN, bank accounts, IPv4, API keys, URL secrets + your own names dictionary.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>3-step round trip</strong> — Mask → Copy to AI → Paste reply → Unmask, with a Safe Prompt that tells the AI to keep <code>[TOKEN]</code>s untouched.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Batch CSV / TXT / MD scrub</strong>, per-token whitelist, mapping vault and audit receipt.</span></li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn btn-primary" href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener">Get RedactBox on Gumroad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <span class="meta">Instant download · 1 HTML file · EN / 한국어</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. FreelanceRate (launching soon) -->
+        <article class="card card--fr" id="freelancerate" aria-labelledby="t-fr">
+          <div class="card-media">
+            <div class="shot">
+              <svg class="poster" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+                <defs>
+                  <linearGradient id="fr-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1733"/><stop offset=".55" stop-color="#0B1220"/><stop offset="1" stop-color="#0c1a22"/></linearGradient>
+                  <radialGradient id="fr-g1" cx=".1" cy="0" r=".8"><stop offset="0" stop-color="#4F46E5" stop-opacity=".46"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="fr-g2" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#10B981" stop-opacity=".3"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="960" height="540" fill="url(#fr-bg)"/>
+                <rect width="960" height="540" fill="url(#fr-g1)"/>
+                <rect width="960" height="540" fill="url(#fr-g2)"/>
+                <rect x="44" y="32" width="212" height="36" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <rect x="56" y="42" width="17" height="17" rx="5" fill="#38BDF8"/>
+                <text x="64.5" y="55" font-size="11" font-weight="800" fill="#04202e">F</text>
+                <text x="82" y="56" font-size="15" font-weight="700" fill="#F8FAFC">FreelanceRate <tspan fill="#38BDF8">V2.0</tspan></text>
+                <text x="44" y="122" font-size="12" font-weight="700" letter-spacing="2" fill="#38BDF8">TRUE RATE · QUOTE · INVOICE</text>
+                <text x="44" y="156" font-size="29" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">Your real rate isn't salary ÷ 2,080.</text>
+                <rect x="44" y="178" width="250" height="66" rx="12" fill="#141d33" stroke="#24334d"/>
+                <text x="60" y="207" font-size="23" font-weight="800" fill="#94A3B8">$38.46/hr</text>
+                <line x1="58" y1="199" x2="184" y2="199" stroke="#F87171" stroke-width="2.6" stroke-linecap="round"/>
+                <text x="60" y="230" font-size="12" fill="#64748B">Salary ÷ 2,080 lie</text>
+                <text x="306" y="218" font-size="26" font-weight="700" fill="#38BDF8">→</text>
+                <rect x="350" y="174" width="286" height="106" rx="14" fill="#0e2723" stroke="#10B981"/>
+                <text x="368" y="198" font-size="10.5" font-weight="700" letter-spacing="1.5" fill="#6EE7B7">TRUE TARGET RATE</text>
+                <text x="368" y="242" font-size="42" font-weight="800" fill="#F8FAFC">$106.15<tspan font-size="17" font-weight="700" fill="#94A3B8">/hr</tspan></text>
+                <text x="368" y="266" font-size="13" font-weight="700" fill="#34D399">2.76× higher — that's the real number</text>
+                <text x="44" y="322" font-size="12.5" fill="#94A3B8">$80k take-home · 30% tax · $8k expenses · 4 wks off · 40h/wk · 60% billable</text>
+                <rect x="44" y="342" width="228" height="16" rx="6" fill="#10B981"/>
+                <rect x="275" y="342" width="96" height="16" rx="6" fill="#4F46E5"/>
+                <rect x="374" y="342" width="20" height="16" rx="6" fill="#F59E0B"/>
+                <rect x="397" y="342" width="232" height="16" rx="6" fill="#64748B"/>
+                <rect x="44" y="374" width="9" height="9" rx="2" fill="#10B981"/>
+                <text x="59" y="383" font-size="11.5" fill="#94A3B8">Take-home 39.3%</text>
+                <rect x="188" y="374" width="9" height="9" rx="2" fill="#4F46E5"/>
+                <text x="203" y="383" font-size="11.5" fill="#94A3B8">Tax 16.8%</text>
+                <rect x="284" y="374" width="9" height="9" rx="2" fill="#F59E0B"/>
+                <text x="299" y="383" font-size="11.5" fill="#94A3B8">Expenses 3.9%</text>
+                <rect x="404" y="374" width="9" height="9" rx="2" fill="#64748B"/>
+                <text x="419" y="383" font-size="11.5" fill="#94A3B8">Unpaid admin 40.0%</text>
+                <text x="44" y="424" font-size="13" fill="#CBD5E1">Where the money really goes — every hour you can bill.</text>
+                <rect x="660" y="118" width="256" height="302" rx="16" fill="#111a2c" stroke="#24334d"/>
+                <text x="680" y="148" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="#38BDF8">QUOTE RISK SIMULATOR</text>
+                <text x="680" y="180" font-size="15" fill="#CBD5E1">30h project</text>
+                <text x="680" y="202" font-size="13" fill="#94A3B8">+ 20% buffer</text>
+                <text x="680" y="242" font-size="31" font-weight="800" fill="#F8FAFC">$3,821.40</text>
+                <rect x="680" y="258" width="156" height="28" rx="14" fill="#0f2e26" stroke="#10B981"/>
+                <circle cx="696" cy="272" r="4.5" fill="#34D399"/>
+                <text x="708" y="277" font-size="12" font-weight="700" fill="#6EE7B7">GREEN · $127.38/hr</text>
+                <line x1="680" y1="304" x2="896" y2="304" stroke="#1e2c44"/>
+                <text x="680" y="328" font-size="12.5" fill="#CBD5E1">Client lowball −30%</text>
+                <text x="680" y="352" font-size="15" font-weight="700" fill="#FBBF24">$102.17/hr → AMBER</text>
+                <rect x="680" y="370" width="216" height="34" rx="10" fill="#38BDF8"/>
+                <text x="788" y="392" text-anchor="middle" font-size="13" font-weight="800" fill="#04202e">Send Quote → Invoice</text>
+                <text x="44" y="510" font-size="12" fill="#64748B">100% offline · single HTML file · no login · EN / 한국어</text>
+                <text x="916" y="510" text-anchor="end" font-size="12" fill="#475569">SubLeak Studio</text>
+              </svg>
+              <img class="shot-img" src="assets/freelancerate-demo.gif" width="960" height="540" loading="lazy" decoding="async" alt="FreelanceRate V2.0 demo: a $38.46/hr salary-divide rate replaced by a $106.15/hr true target rate (2.76x higher), a quote risk simulator sliding from an AMBER lowball to a safe GREEN $3,821.40 quote, and a 1-click A4 invoice">
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge badge--soon">Launching Soon</span>
+            <div class="card-head">
+              <h3 class="card-title" id="t-fr">FreelanceRate <span class="ver">V2.0</span></h3>
+              <span class="price">$15<small>+</small><span class="price-note">planned</span></span>
+            </div>
+            <p class="card-sub">Rate Calculator, Quote Builder &amp; Invoice Generator</p>
+            <p class="card-desc">Reverse-calculate the hourly rate you actually need to hit your take-home goal, stress-test project quotes against lowball offers, and turn an accepted quote into a clean A4 PDF invoice.</p>
+            <ul class="feat">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>True rate in seconds</strong> — an $80k take-home goal (30% tax, $8k expenses, 60% billable) is <strong>$106.15/hr</strong>, not the <strong>$38.46/hr</strong> "salary ÷ 2,080" lie (2.76× higher).</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Quote Risk Simulator</strong> — buffer, rush markup and reverse-offer grading with GREEN / AMBER / RED warnings.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>1-click Quote → Invoice</strong> — A4 print-to-PDF, VAT or Korean 3.3% withholding, discount lines and negotiation email scripts.</span></li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn btn-ghost" href="https://evesea.gumroad.com" target="_blank" rel="noopener">Visit the Gumroad store <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <span class="meta">Launching Soon · 1 HTML file · EN / 한국어</span>
+            </div>
+            <p class="soon-note"><strong>Not on Gumroad yet.</strong> FreelanceRate V2.0 is finished and launching soon at a planned $15+ — follow <a href="https://x.com/subleakstudio" target="_blank" rel="noopener">@subleakstudio</a> for the drop, or browse the four live apps in the meantime.</p>
+          </div>
+        </article>
+
+        <!-- 3. DebtFree -->
+        <article class="card card--df" id="debtfree" aria-labelledby="t-df">
+          <div class="card-media">
+            <div class="shot">
+              <svg class="poster" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+                <defs>
+                  <linearGradient id="df-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#131636"/><stop offset=".55" stop-color="#0B1220"/><stop offset="1" stop-color="#0d1730"/></linearGradient>
+                  <radialGradient id="df-g1" cx=".12" cy="0" r=".8"><stop offset="0" stop-color="#4F46E5" stop-opacity=".42"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="df-g2" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#818CF8" stop-opacity=".3"/><stop offset="1" stop-color="#818CF8" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="960" height="540" fill="url(#df-bg)"/>
+                <rect width="960" height="540" fill="url(#df-g1)"/>
+                <rect width="960" height="540" fill="url(#df-g2)"/>
+                <rect x="44" y="32" width="176" height="36" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <rect x="56" y="42" width="17" height="17" rx="5" fill="#818CF8"/>
+                <text x="64.5" y="55" font-size="11" font-weight="800" fill="#0b1030">D</text>
+                <text x="82" y="56" font-size="15" font-weight="700" fill="#F8FAFC">DebtFree <tspan fill="#818CF8">V2.0</tspan></text>
+                <text x="44" y="128" font-size="30" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">Should you refinance $35,770?</text>
+                <text x="44" y="166" font-size="30" font-weight="800" fill="#A5B4FC" letter-spacing="-0.5">Run the math before you sign.</text>
+                <text x="44" y="196" font-size="14" fill="#94A3B8">Origination fees, prepayment penalties and break-even — all local.</text>
+                <rect x="44" y="220" width="540" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <text x="66" y="250" font-size="11" font-weight="700" letter-spacing="1.6" fill="#64748B">CURRENT APR</text>
+                <rect x="66" y="260" width="340" height="14" rx="7" fill="#1c2942"/>
+                <rect x="66" y="260" width="310" height="14" rx="7" fill="#F87171"/>
+                <text x="420" y="273" font-size="14" font-weight="700" fill="#FCA5A5">12.5%</text>
+                <text x="66" y="304" font-size="11" font-weight="700" letter-spacing="1.6" fill="#64748B">REFINANCE APR + FEES</text>
+                <rect x="66" y="314" width="340" height="14" rx="7" fill="#1c2942"/>
+                <rect x="66" y="314" width="205" height="14" rx="7" fill="#818CF8"/>
+                <text x="420" y="327" font-size="14" font-weight="700" fill="#A5B4FC">7.9% + fees</text>
+                <rect x="66" y="352" width="214" height="48" rx="12" fill="#0f2e26" stroke="#10B981"/>
+                <text x="84" y="383" font-size="20" font-weight="800" fill="#6EE7B7">✓ WORTH IT</text>
+                <text x="298" y="372" font-size="13" font-weight="700" fill="#CBD5E1">Break-even: Month 8</text>
+                <text x="298" y="392" font-size="12" fill="#94A3B8">Interest $7,637 → $5,006 after fees</text>
+                <text x="66" y="440" font-size="12.5" fill="#94A3B8">Credit utilization recovery: 31% → 10% target</text>
+                <rect x="604" y="220" width="312" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <text x="624" y="250" font-size="11" font-weight="700" letter-spacing="1.4" fill="#64748B">PAYOFF TIMELINE</text>
+                <text x="896" y="250" text-anchor="end" font-size="11.5" font-weight="700" fill="#6EE7B7">12 mo faster</text>
+                <line x1="624" y1="422" x2="896" y2="422" stroke="#1e2c44"/>
+                <path d="M624 300 C 704 328, 784 398, 892 420" fill="none" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M624 308 C 690 338, 756 404, 852 421" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+                <path d="M624 314 C 656 344, 712 398, 792 420" fill="none" stroke="#A5B4FC" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="624" cy="450" r="4" fill="#34D399"/><text x="634" y="454" font-size="10.5" fill="#94A3B8">Avalanche</text>
+                <circle cx="716" cy="450" r="4" fill="#38BDF8"/><text x="726" y="454" font-size="10.5" fill="#94A3B8">Snowball</text>
+                <circle cx="796" cy="450" r="4" fill="#A5B4FC"/><text x="806" y="454" font-size="10.5" fill="#94A3B8">Credit-Boost</text>
+                <text x="44" y="508" font-size="12" fill="#64748B">100% local · no credit pull · single HTML file · EN / 한국어</text>
+                <text x="916" y="508" text-anchor="end" font-size="12" fill="#475569">SubLeak Studio</text>
+              </svg>
+              <img class="shot-img" src="assets/debtfree-demo.gif" width="960" height="540" loading="lazy" decoding="async" alt="DebtFree V2.0 demo: comparing Avalanche, Snowball and Credit-Boost payoff plans, a refinance WORTH IT verdict with break-even month, and credit utilization falling from 31% to 10%">
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge">Debt Payoff · Refinance</span>
+            <div class="card-head">
+              <h3 class="card-title" id="t-df">DebtFree <span class="ver">V2.0</span></h3>
+              <span class="price">$12<small>+</small></span>
+            </div>
+            <p class="card-sub">Debt Payoff, Refinance &amp; Credit Recovery App</p>
+            <p class="card-desc">Compare Avalanche, Snowball and Credit-Boost payoff plans side by side, check whether refinancing really saves money after fees, and watch your credit utilization fall from 30% to 10% — 100% offline.</p>
+            <ul class="feat">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>3 strategies, side by side</strong> — Avalanche vs Snowball vs Credit-Boost First with payoff curves and an exact Debt-Free D-Day.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Refinance break-even judge</strong> — enter APR, term, origination fee and prepayment penalty for an instant WORTH IT / NOT WORTH IT verdict.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Credit utilization gauge</strong>, "SubLeak Boost" extra-payment slider, amortization table, CSV export and a privacy-safe PNG share card.</span></li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn btn-primary" href="https://evesea.gumroad.com/l/debtfree" target="_blank" rel="noopener">Get DebtFree on Gumroad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <span class="meta">Instant download · 1 HTML file · EN / 한국어 · 5 currencies</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. SubLeak -->
+        <article class="card card--sl" id="subleak" aria-labelledby="t-sl">
+          <div class="card-media">
+            <div class="shot">
+              <svg class="poster" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+                <defs>
+                  <linearGradient id="sl-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1d1b"/><stop offset=".55" stop-color="#0B1220"/><stop offset="1" stop-color="#0e1626"/></linearGradient>
+                  <radialGradient id="sl-g1" cx=".1" cy="0" r=".8"><stop offset="0" stop-color="#10B981" stop-opacity=".42"/><stop offset="1" stop-color="#10B981" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="sl-g2" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#38BDF8" stop-opacity=".26"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>
+                  <linearGradient id="sl-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34D399" stop-opacity=".5"/><stop offset="1" stop-color="#34D399" stop-opacity="0"/></linearGradient>
+                </defs>
+                <rect width="960" height="540" fill="url(#sl-bg)"/>
+                <rect width="960" height="540" fill="url(#sl-g1)"/>
+                <rect width="960" height="540" fill="url(#sl-g2)"/>
+                <rect x="44" y="32" width="170" height="36" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <rect x="56" y="42" width="17" height="17" rx="5" fill="#10B981"/>
+                <text x="64.5" y="55" font-size="11" font-weight="800" fill="#032018">S</text>
+                <text x="82" y="56" font-size="15" font-weight="700" fill="#F8FAFC">SubLeak <tspan fill="#34D399">V2.0</tspan></text>
+                <text x="44" y="128" font-size="30" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">Drop any card CSV.</text>
+                <text x="44" y="166" font-size="30" font-weight="800" fill="#34D399" letter-spacing="-0.5">See every recurring leak.</text>
+                <text x="44" y="196" font-size="14" fill="#94A3B8">No bank login. 100% local. Zero uploads.</text>
+                <rect x="44" y="220" width="540" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <text x="66" y="250" font-size="11" font-weight="700" letter-spacing="1.6" fill="#34D399">SCAN COMPLETE · 3 ALERTS</text>
+                <rect x="66" y="264" width="496" height="40" rx="10" fill="#111f33" stroke="#24334d"/>
+                <text x="84" y="290" font-size="15" font-weight="600" fill="#F8FAFC">11 recurring subscriptions detected</text>
+                <rect x="66" y="314" width="496" height="40" rx="10" fill="#2a200c" stroke="#b45309"/>
+                <text x="84" y="340" font-size="14.5" font-weight="600" fill="#FCD34D">▲ Netflix hiked: $15.49 → $17.99 (+16.1%)</text>
+                <rect x="66" y="364" width="496" height="40" rx="10" fill="#2a1618" stroke="#7f1d1d"/>
+                <text x="84" y="390" font-size="14.5" font-weight="600" fill="#FCA5A5">▲ Duplicate warning: 4 AI tools · 3 streaming</text>
+                <text x="66" y="442" font-size="12.5" fill="#6EE7B7">● 62 charges scanned · 30 official cancel links · .ics alerts</text>
+                <rect x="604" y="220" width="312" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <text x="624" y="250" font-size="11" font-weight="700" letter-spacing="1.4" fill="#64748B">IF INVESTED INSTEAD · 10Y</text>
+                <text x="624" y="296" font-size="34" font-weight="800" fill="#34D399">$7,637</text>
+                <text x="896" y="296" text-anchor="end" font-size="11.5" fill="#94A3B8">compound + inflation</text>
+                <path d="M624 404 L624 386 C 690 374 760 346 896 308 L896 404 Z" fill="url(#sl-area)"/>
+                <path d="M624 386 C 690 374 760 346 896 308" fill="none" stroke="#34D399" stroke-width="3.2" stroke-linecap="round"/>
+                <text x="624" y="424" font-size="10.5" fill="#64748B">now</text>
+                <text x="896" y="424" text-anchor="end" font-size="10.5" fill="#64748B">10 years</text>
+                <text x="624" y="450" font-size="11.5" fill="#94A3B8">1 · 5 · 10 · 20-year chart + cancel scripts</text>
+                <text x="44" y="508" font-size="12" fill="#64748B">zero bank login · single HTML file + demo CSV · EN / 한국어 · 5 currencies</text>
+                <text x="916" y="508" text-anchor="end" font-size="12" fill="#475569">SubLeak Studio</text>
+              </svg>
+              <img class="shot-img" src="assets/subleak-demo.gif" width="960" height="540" loading="lazy" decoding="async" alt="SubLeak V2.0 demo: scanning a card CSV offline, flagging a Netflix price hike and duplicate AI tools, then projecting $7,637 of compound savings over 10 years">
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge">Subscription Audit</span>
+            <div class="card-head">
+              <h3 class="card-title" id="t-sl">SubLeak <span class="ver">V2.0</span></h3>
+              <span class="price">$9<small>+</small></span>
+            </div>
+            <p class="card-sub">Private Subscription Audit &amp; Opportunity Cost App</p>
+            <p class="card-desc">Stop paying a monthly fee just to track your monthly fees. Drop your bank or card CSV and audit every recurring leak in seconds — no bank login, no servers.</p>
+            <ul class="feat">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Local CSV auto-scanner</strong> — finds recurring charges, flags price hikes (a +16.1% jump spotted) and overlapping AI / streaming tools.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>1-click opportunity cost chart</strong> — what canceling really becomes in 1, 5, 10 or 20 years, with compound return and inflation sliders.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>30 official cancel links + polite email scripts</strong> (EN / 한국어) and .ics renewal alerts 2 days before billing.</span></li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn btn-primary" href="https://evesea.gumroad.com/l/subleak" target="_blank" rel="noopener">Get SubLeak on Gumroad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <span class="meta">Instant download · HTML + demo CSV · EN / 한국어 · 5 currencies</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. LifeTimePrice -->
+        <article class="card card--ltp" id="lifetimeprice" aria-labelledby="t-ltp">
+          <div class="card-media">
+            <div class="shot">
+              <svg class="poster" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" font-family="Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif">
+                <defs>
+                  <linearGradient id="ltp-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a160c"/><stop offset=".55" stop-color="#0B1220"/><stop offset="1" stop-color="#141222"/></linearGradient>
+                  <radialGradient id="ltp-g1" cx=".1" cy="0" r=".8"><stop offset="0" stop-color="#F59E0B" stop-opacity=".36"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="ltp-g2" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#4F46E5" stop-opacity=".28"/><stop offset="1" stop-color="#4F46E5" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="960" height="540" fill="url(#ltp-bg)"/>
+                <rect width="960" height="540" fill="url(#ltp-g1)"/>
+                <rect width="960" height="540" fill="url(#ltp-g2)"/>
+                <rect x="44" y="32" width="206" height="36" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <rect x="56" y="42" width="17" height="17" rx="5" fill="#FBBF24"/>
+                <text x="64.5" y="55" font-size="11" font-weight="800" fill="#2a1a04">L</text>
+                <text x="82" y="56" font-size="15" font-weight="700" fill="#F8FAFC">LifeTimePrice <tspan fill="#FBBF24">V2.0</tspan></text>
+                <text x="44" y="128" font-size="30" font-weight="800" fill="#F8FAFC" letter-spacing="-0.5">$1,299 isn't $1,299.</text>
+                <text x="44" y="166" font-size="30" font-weight="800" fill="#FBBF24" letter-spacing="-0.5">It's 45 hrs 2 min of your life.</text>
+                <text x="44" y="196" font-size="14" fill="#94A3B8">At $5,000/mo take-home — 5.6 full workdays.</text>
+                <rect x="44" y="220" width="540" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <rect x="66" y="252" width="150" height="54" rx="12" fill="#3a2a0e" stroke="#F59E0B"/>
+                <text x="141" y="287" text-anchor="middle" font-size="24" font-weight="800" fill="#FCD34D">$1,299</text>
+                <text x="232" y="288" font-size="24" fill="#94A3B8">→</text>
+                <text x="276" y="282" font-size="32" font-weight="800" fill="#F8FAFC">45 hrs 2 min</text>
+                <text x="276" y="303" font-size="12" fill="#94A3B8">of your life</text>
+                <rect x="66" y="340" width="56" height="36" rx="8" fill="#F59E0B"/>
+                <text x="94" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#201304">Day 1</text>
+                <rect x="130" y="340" width="56" height="36" rx="8" fill="#F59E0B"/>
+                <text x="158" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#201304">Day 2</text>
+                <rect x="194" y="340" width="56" height="36" rx="8" fill="#F59E0B"/>
+                <text x="222" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#201304">Day 3</text>
+                <rect x="258" y="340" width="56" height="36" rx="8" fill="#F59E0B"/>
+                <text x="286" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#201304">Day 4</text>
+                <rect x="322" y="340" width="56" height="36" rx="8" fill="#F59E0B"/>
+                <text x="350" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#201304">Day 5</text>
+                <rect x="386" y="340" width="56" height="36" rx="8" fill="#3a2a0e" stroke="#F59E0B"/>
+                <text x="414" y="363" text-anchor="middle" font-size="11" font-weight="800" fill="#FCD34D">5.6</text>
+                <text x="66" y="424" font-size="13" fill="#94A3B8">24-hour cooldown vault · .ics reminder · Save-to-Goal bar</text>
+                <text x="66" y="446" font-size="11.5" fill="#64748B">Enter monthly take-home, salary or hourly rate — 5 currencies</text>
+                <rect x="604" y="220" width="312" height="248" rx="18" fill="#111a2c" stroke="#24334d"/>
+                <text x="624" y="250" font-size="11" font-weight="700" letter-spacing="1.4" fill="#64748B">WHAT ELSE IS THIS?</text>
+                <text x="624" y="292" font-size="15" font-weight="600" fill="#F8FAFC">• 2.4 round-trip flights</text>
+                <line x1="624" y1="310" x2="896" y2="310" stroke="#1e2c44"/>
+                <text x="624" y="340" font-size="15" font-weight="600" fill="#F8FAFC">• 8.7 weeks of groceries</text>
+                <line x1="624" y1="358" x2="896" y2="358" stroke="#1e2c44"/>
+                <text x="624" y="388" font-size="14" font-weight="700" fill="#34D399">10y invested: $2,555</text>
+                <text x="624" y="414" font-size="14" font-weight="700" fill="#34D399">20y invested: $5,027</text>
+                <text x="624" y="446" font-size="11" fill="#64748B">4–12% return slider · +2.5%/yr inflation toggle</text>
+                <text x="44" y="508" font-size="12" fill="#64748B">True cost in work hours &amp; future value · single HTML file · EN / 한국어</text>
+                <text x="916" y="508" text-anchor="end" font-size="12" fill="#475569">SubLeak Studio</text>
+              </svg>
+              <img class="shot-img" src="assets/lifetimeprice-demo.gif" width="960" height="540" loading="lazy" decoding="async" alt="LifeTimePrice V2.0 demo: a $1,299 phone converted into 45 hours 2 minutes of work, a 24-hour cooldown timer and a savings goal bar at 65%">
+            </div>
+          </div>
+          <div class="card-body">
+            <span class="badge">Impulse-Buy Stopper</span>
+            <div class="card-head">
+              <h3 class="card-title" id="t-ltp">LifeTimePrice <span class="ver">V2.0</span></h3>
+              <span class="price">$9<small>+</small></span>
+            </div>
+            <p class="card-sub">True Cost in Work Hours &amp; Future Value</p>
+            <p class="card-desc">Convert any price into real hours of your life, 10- and 20-year invested value, flights and groceries — then sleep on it in a 24-hour cooldown vault before you buy.</p>
+            <ul class="feat">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Price → work hours</strong> — a $1,299 phone is 45 hrs 2 min of your life (5.6 workdays at $5k/mo take-home).</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>10Y &amp; 20Y invested value</strong> plus a "What else is this?" reality card — flights, groceries, monthly dividend income.</span></li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><strong>24-hour cooldown vault</strong> with .ics reminder, Save-to-Goal progress bar and privacy-safe share cards.</span></li>
+            </ul>
+            <div class="card-foot">
+              <a class="btn btn-primary" href="https://evesea.gumroad.com/l/lifetimeprice" target="_blank" rel="noopener">Get LifeTimePrice on Gumroad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <span class="meta">Instant download · 1 HTML file · EN / 한국어 · 5 currencies</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHY OFFLINE ============ -->
+  <section class="section why" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker kicker--sky">The difference</span>
+        <h2 id="why-title">Why offline, single-file HTML?</h2>
+        <p class="sec-lead">Most finance and privacy apps run on a server you have to trust — and charge you every month for the privilege. These don't. Each tool is one HTML file that lives on your device and runs in your browser, the same way a calculator app does.</p>
+      </div>
+
+      <div class="pillars">
+        <div class="pillar" style="--c:#34D399;--c-bg:rgba(16,185,129,.14);--c-line:rgba(16,185,129,.4)">
+          <div class="p-ico"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+          <h3>Nothing to trust</h3>
+          <p>No account, no upload, no analytics. Turn off Wi-Fi and every tool still works.</p>
+        </div>
+        <div class="pillar" style="--c:#7DD3FC;--c-bg:rgba(56,189,248,.14);--c-line:rgba(56,189,248,.4)">
+          <div class="p-ico"><svg aria-hidden="true"><use href="#i-file"/></svg></div>
+          <h3>One file, yours forever</h3>
+          <p>Download once and double-click. Mac, Windows, iPhone or Android — any modern browser opens it.</p>
+        </div>
+        <div class="pillar" style="--c:#A5B4FC;--c-bg:rgba(79,70,229,.18);--c-line:rgba(79,70,229,.45)">
+          <div class="p-ico"><svg aria-hidden="true"><use href="#i-card"/></svg></div>
+          <h3>Pay once, not monthly</h3>
+          <p>One-time purchases on Gumroad ($9–$15+). No tiers, no "Pro" upsell, no rent.</p>
+        </div>
+      </div>
+
+      <div class="compare">
+        <table>
+          <caption>Typical SaaS compared with SubLeak Studio offline apps</caption>
+          <thead>
+            <tr>
+              <th scope="col">How they compare</th>
+              <th scope="col">Typical SaaS</th>
+              <th scope="col">SubLeak Studio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Price</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>$6–$40 / month, forever</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Pay once — $9–$15+ one-time, yours forever</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Account</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>Sign-up, email, password</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>0 login — just open the .html file</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Your data</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>Bank login or cloud upload</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>100% local — your file never leaves your device</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Offline use</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>No — needs a connection</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Yes — works in airplane mode</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Tracking</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>Analytics, cookies, ad pixels</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>0 cookies · 0 trackers · 0 analytics</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">If you stop paying</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>Lose access to your own data</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Keep the file you paid for</span></span></td>
+            </tr>
+            <tr>
+              <th scope="row">Devices</th>
+              <td class="t-saas" data-label="Typical SaaS"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>App store or paid tier</span></span></td>
+              <td class="t-sub" data-label="SubLeak Studio"><span class="cell"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Mac · Windows · iPhone · Android — any modern browser</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Typical SaaS column: common subscription finance and privacy tools charging roughly $6–$40/month, many of which ask for bank-login or cloud-upload access. SubLeak Studio tools are single files you run locally — compare the live apps on Gumroad before you buy.</p>
+    </div>
+  </section>
+
+  <!-- ============ BUNDLE TEASER ============ -->
+  <section class="bundle" id="bundle" aria-labelledby="bundle-title">
+    <div class="wrap">
+      <div class="bundle-card">
+        <div>
+          <span class="kicker kicker--amber">Coming soon</span>
+          <h2 id="bundle-title">All-in-One 5-App Bundle</h2>
+          <p class="bundle-lead">Every tool in the collection — RedactBox, FreelanceRate, DebtFree, SubLeak and LifeTimePrice — in one download. <strong>Not on sale yet:</strong> the four live apps are available individually on Gumroad today at their regular prices.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://evesea.gumroad.com" target="_blank" rel="noopener">Browse live apps on Gumroad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="https://x.com/subleakstudio" target="_blank" rel="noopener">Follow @subleakstudio for the drop</a>
+          </div>
+        </div>
+        <div class="bundle-price" role="group" aria-label="Bundle price: $29, coming soon — save more than 50% versus $60 if bought separately">
+          <span class="soon-tag">Coming Soon</span>
+          <div class="bp-row">
+            <span class="bp-now">$29</span>
+            <span class="bp-was"><s>$60</s><br>separate</span>
+          </div>
+          <span class="bp-save">Save 50%+</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker">FAQ</span>
+        <h2 id="faq-title">Questions, answered.</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How can an app work with no server?</summary>
+          <div class="faq-a">Each app is a single <code>.html</code> file with all of its code inside. You open it in your browser — double-click on a computer, or open the file on a phone — and everything (CSV scanning, masking, calculations, invoice printing) runs locally with JavaScript. There is no backend to call.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Do you collect any data?</summary>
+          <div class="faq-a">No. The apps make zero network requests, and this page loads no analytics, no cookies and no third-party scripts. The only email you receive is Gumroad's purchase receipt.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Which devices and browsers do they work on?</summary>
+          <div class="faq-a">Any modern browser — Chrome, Safari, Edge or Firefox — on Mac, Windows, iPhone or Android. No install and no account. The apps include an English / 한국어 toggle, and SubLeak, DebtFree, LifeTimePrice and FreelanceRate support USD, EUR, GBP, KRW and JPY.</div>
+        </details>
+        <details class="faq-item">
+          <summary>What does "$9+" or "pay what you want" mean?</summary>
+          <div class="faq-a">Every Gumroad listing has a minimum price and a suggested price. Pay the minimum, or more if the tool saves you money — you get the same single file, yours forever, with no subscription and no account.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is my information really private?</summary>
+          <div class="faq-a">Yes. There are no bank logins, no uploads and no accounts. Disconnect from the internet and every feature still works. One exception by design: cancel links in SubLeak open official provider websites in a new tab, and those sites are outside our control.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Do the tools give financial advice?</summary>
+          <div class="faq-a">No. They are planning and estimation tools for your own use — not financial, legal, tax or lending advice. Numbers are simple estimates to help you think, and the apps say so on screen.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How accurate is RedactBox's masking?</summary>
+          <div class="faq-a">Regex catches structured data reliably — emails, phones, cards (Luhn-checked), national IDs, API keys and more — but it can't know every unstructured detail. Always review the masked preview and add names, companies or anything unusual to your custom dictionary before pasting.</div>
+        </details>
+        <details class="faq-item">
+          <summary>When is the 5-app bundle coming?</summary>
+          <div class="faq-a">The $29 All-in-One Bundle is planned but not on sale yet. Until then, each app can be bought individually on Gumroad — and followers of <a href="https://x.com/subleakstudio" target="_blank" rel="noopener">@subleakstudio</a> on X hear about new apps and bundle drops first.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="final" aria-labelledby="final-title">
+    <div class="wrap">
+      <h2 id="final-title">Stop renting your own tools.</h2>
+      <p>One purchase. One file. No login, no servers, no subscription to cancel.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://evesea.gumroad.com" target="_blank" rel="noopener">View on Gumroad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#tools">Explore all 5 tools</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="9" fill="url(#lg-brand)"/>
+          <text x="16" y="21.4" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff" font-family="Inter, Arial, sans-serif">S</text>
+        </svg>
+        <span>SubLeak Studio · Zero trackers · Zero cookies · Built for privacy.</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#tools">Tools</a>
+        <a href="#why">Why offline</a>
+        <a href="#bundle">Bundle</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://evesea.gumroad.com" target="_blank" rel="noopener">Gumroad store</a>
+        <a href="https://x.com/subleakstudio" target="_blank" rel="noopener">X · @subleakstudio</a>
+      </nav>
+    </div>
+    <p class="footer-note">© 2026 SubLeak Studio. This page loads no analytics, no cookies and no external scripts — just HTML, CSS and the demo files it ships with.</p>
+  </div>
+</footer>
+
+<script>
+/* Show the built-in SVG preview card if a demo GIF file isn't next to this HTML (e.g. the standalone copy). */
+(function () {
+  var shots = document.querySelectorAll('.shot img.shot-img');
+  Array.prototype.forEach.call(shots, function (img) {
+    function fallback() { img.hidden = true; }
+    if (img.complete && img.naturalWidth === 0) { fallback(); return; }
+    img.addEventListener('error', fallback);
+  });
+})();
+</script>
+</body>
+</html>
