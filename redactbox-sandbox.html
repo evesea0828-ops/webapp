@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Free browser sandbox for RedactBox: mask personal data locally before pasting into an AI chat, then restore the AI reply. Runs 100% in this tab — 0 bytes uploaded." />
+<title>RedactBox — Free Browser Sandbox (Local PII Mask &amp; Unmask)</title>
+<style>
+  :root {
+    --bg: #f2f5f6;
+    --card: #ffffff;
+    --ink: #0f1c26;
+    --muted: #5a6b78;
+    --line: #dbe4e7;
+    --brand: #0f766e;
+    --brand-strong: #0b5d57;
+    --brand-ink: #ffffff;
+    --brand-text: #0f766e;
+    --brand-soft: #e3f4f1;
+    --teal: #14b8a6;
+    --good: #047857;
+    --good-soft: #e6f6ef;
+    --warn-ink: #854d0e;
+    --warn-soft: #fef6d6;
+    --warn-line: #f2d377;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+    --toast-bg: #0f1c26;
+    --toast-ink: #ffffff;
+    --shadow: 0 1px 2px rgba(15, 28, 38, 0.05), 0 8px 24px rgba(15, 28, 38, 0.05);
+    --radius: 18px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+    --c-email-bg: #ccfbf1; --c-email-ink: #0f5b54;
+    --c-phone-bg: #dbeafe; --c-phone-ink: #1e40af;
+    --c-card-bg: #ede9fe; --c-card-ink: #5b21b6;
+    --c-id-bg: #fef3c7; --c-id-ink: #854d0e;
+    --c-account-bg: #e0e7ff; --c-account-ink: #3730a3;
+    --c-ip-bg: #cffafe; --c-ip-ink: #155e75;
+    --c-secret-bg: #ffe4e6; --c-secret-ink: #9f1239;
+    --c-url-bg: #ffedd5; --c-url-ink: #9a3412;
+    --c-name-bg: #d1fae5; --c-name-ink: #065f46;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #081013;
+      --card: #101b1e;
+      --ink: #e8f3f2;
+      --muted: #90a6aa;
+      --line: #1e3034;
+      --brand: #14b8a6;
+      --brand-strong: #0d9488;
+      --brand-ink: #03201d;
+      --brand-text: #5eead4;
+      --brand-soft: #0e2c2b;
+      --teal: #2dd4bf;
+      --good: #34d399;
+      --good-soft: #0d2a21;
+      --warn-ink: #fcd34d;
+      --warn-soft: #2c2410;
+      --warn-line: #6b5316;
+      --danger: #fca5a5;
+      --danger-soft: #3b1616;
+      --toast-bg: #e8f3f2;
+      --toast-ink: #081013;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px rgba(0, 0, 0, 0.32);
+
+      --c-email-bg: #0f3b38; --c-email-ink: #99f6e4;
+      --c-phone-bg: #172554; --c-phone-ink: #bfdbfe;
+      --c-card-bg: #2e1065; --c-card-ink: #ddd6fe;
+      --c-id-bg: #3a2a0a; --c-id-ink: #fde68a;
+      --c-account-bg: #1e1b4b; --c-account-ink: #c7d2fe;
+      --c-ip-bg: #083344; --c-ip-ink: #a5f3fc;
+      --c-secret-bg: #4c0519; --c-secret-ink: #fecdd3;
+      --c-url-bg: #431407; --c-url-ink: #fed7aa;
+      --c-name-bg: #064e3b; --c-name-ink: #a7f3d0;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 14px 24px; }
+
+  /* Free sandbox banner */
+  .sandbox-banner {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .sandbox-banner p { margin: 0; }
+  .sandbox-banner strong { color: var(--ink); font-weight: 800; }
+  .sandbox-banner a { color: var(--brand-text); font-weight: 700; overflow-wrap: anywhere; }
+  .sandbox-banner .sb-hub { margin-top: 4px; font-size: 12px; }
+
+  /* Pro (full-version) markers — the sandbox keeps only the core mask / unmask flow */
+  .pro-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--brand-text);
+    background: var(--brand-soft);
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+  .pro-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px;
+    border: 1.5px dashed var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .pro-box p { margin: 0; }
+  .pro-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .pro-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 2px 10px;
+    border: 1px dashed var(--brand);
+    border-radius: 999px;
+    color: var(--brand-text);
+    background: var(--brand-soft);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .pro-chip:hover, .pro-link:hover { text-decoration: underline; }
+  .btn.pro-ghost {
+    background: var(--brand-soft);
+    color: var(--brand-text);
+    border: 1px dashed var(--brand);
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+  .brand .tag { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .privacy-pill {
+    font-size: 12px;
+    color: var(--good);
+    background: var(--good-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .controls-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 3px;
+    box-shadow: var(--shadow);
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    min-height: 44px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .seg button.active { background: var(--ink); color: var(--bg); }
+
+  /* Step tabs */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0 0 14px;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+    min-width: 0;
+  }
+  .step .sn { font-family: var(--mono); font-size: 12px; font-weight: 700; opacity: .85; flex: 0 0 auto; }
+  .step .sl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .step.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .step:active { transform: scale(.99); }
+
+  /* Cards & layout */
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (min-width: 900px) {
+    .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  .stack { display: grid; gap: 14px; min-width: 0; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .sec-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .mask-bar { margin-top: 14px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .06s, background .15s, box-shadow .15s;
+    touch-action: manipulation;
+    text-align: center;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-brand { background: var(--brand); color: var(--brand-ink); box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22); }
+  .btn-brand:hover { background: var(--brand-strong); }
+  .btn-primary { background: var(--brand); color: var(--brand-ink); }
+  .btn-dark { background: var(--ink); color: var(--bg); }
+  .btn-ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
+  .btn-xl { min-height: 52px; font-size: 16px; border-radius: 14px; }
+  .btn-sm { min-height: 44px; padding: 8px 12px; font-size: 13px; }
+  .btn-block { width: 100%; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn-mini {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .btn-mini:active { transform: scale(.97); }
+
+  /* Inputs */
+  .area, .inp {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .area { min-height: 170px; resize: vertical; }
+  .inp { min-height: 44px; padding: 9px 12px; border-radius: 12px; }
+  .area::placeholder, .inp::placeholder { color: var(--muted); opacity: .85; }
+  select.inp { width: auto; flex: 0 0 auto; }
+
+  /* Rules */
+  .rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 2px;
+    min-height: 54px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .rule:last-child { border-bottom: 0; }
+  .rule-txt { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; }
+  .rule-name { font-size: 14px; font-weight: 700; }
+  .rule-ex { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .rule input.sw {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--line);
+    position: relative;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .rule input.sw::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: transform .15s;
+  }
+  .rule input.sw:checked { background: var(--brand); }
+  .rule input.sw:checked::after { transform: translateX(20px); }
+
+  /* Dictionary */
+  .dict-form { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dict-form .inp { flex: 1 1 170px; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 46px;
+    padding: 1px 1px 1px 12px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+    font-size: 13px;
+    font-weight: 700;
+    max-width: 100%;
+  }
+  .chip .kind { font-size: 11px; font-weight: 600; opacity: .72; }
+  .chip .chip-text { overflow-wrap: anywhere; }
+  .chip button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .dict-empty { font-size: 13px; color: var(--muted); padding: 4px 0; }
+
+  /* Dropzone */
+  .dropzone {
+    border: 1.5px dashed var(--line);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    background: var(--bg);
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone.drag { border-color: var(--brand); background: var(--brand-soft); }
+  .dz-text { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #0b3b3a 0%, #0f2530 100%);
+    color: #ffffff;
+    border: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .hero { background: linear-gradient(135deg, #0c3230 0%, #0c1d28 100%); border: 1px solid #1c3b3c; }
+  }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero-stat { background: rgba(255, 255, 255, 0.08); border-radius: 13px; padding: 11px 12px; }
+  .hero-stat .k { font-size: 12px; color: #b7d8d5; }
+  .hero-stat .v { font-family: var(--mono); font-size: 32px; font-weight: 800; line-height: 1.1; margin-top: 2px; }
+  .hero-stat .v.ok { color: #5eead4; }
+  .hero-sub { margin-top: 10px; font-size: 12.5px; min-height: 4px; }
+  .sum-chip {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 3px 9px;
+    margin: 3px 4px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e6fffb;
+  }
+
+  /* Warning banner */
+  .warn-banner {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--warn-soft);
+    color: var(--warn-ink);
+    border: 1px solid var(--warn-line);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .inline-msg {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .inline-warn {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--warn-soft);
+    color: var(--warn-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .no-match-note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Views */
+  .view {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-height: 340px;
+    overflow-y: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  mark.hl { border-radius: 5px; padding: 0 2px; font-weight: 700; color: inherit; }
+  .tk {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 0.9em;
+    padding: 1px 5px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .tk-unknown { background: var(--danger-soft); color: var(--danger); }
+  .g-email { background: var(--c-email-bg); color: var(--c-email-ink); }
+  .g-phone { background: var(--c-phone-bg); color: var(--c-phone-ink); }
+  .g-card { background: var(--c-card-bg); color: var(--c-card-ink); }
+  .g-id { background: var(--c-id-bg); color: var(--c-id-ink); }
+  .g-account { background: var(--c-account-bg); color: var(--c-account-ink); }
+  .g-ip { background: var(--c-ip-bg); color: var(--c-ip-ink); }
+  .g-secret { background: var(--c-secret-bg); color: var(--c-secret-ink); }
+  .g-url { background: var(--c-url-bg); color: var(--c-url-ink); }
+  .g-name { background: var(--c-name-bg); color: var(--c-name-ink); }
+
+  /* File tabs (batch) */
+  .file-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    margin-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .file-tab {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    min-height: 48px;
+    max-width: 220px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+  }
+  .file-tab.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-text); }
+  .file-tab .file-name { font-size: 13px; font-weight: 700; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-tab .file-count { font-size: 11px; opacity: .78; font-family: var(--mono); }
+
+  /* Vault */
+  .vault-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .vault-row:last-child { border-bottom: 0; }
+  .vault-row.is-wl .vault-val { opacity: .55; text-decoration: line-through; }
+  .vault-main { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+  .vault-token { flex: 0 0 auto; }
+  .vault-val { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; min-width: 0; flex: 1 1 140px; }
+  .vault-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .vault-empty { font-size: 13px; color: var(--muted); padding: 4px 0; }
+  .wl-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wl-track {
+    display: inline-block;
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--brand);
+    transition: background .15s;
+    flex: 0 0 auto;
+  }
+  .wl-knob {
+    position: absolute;
+    top: 3px;
+    left: 21px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: left .15s;
+  }
+  .wl-toggle[aria-checked="true"] .wl-track { background: var(--line); }
+  .wl-toggle[aria-checked="true"] .wl-knob { left: 3px; }
+  .wl-toggle[aria-checked="true"] .wl-label { color: var(--warn-ink); }
+  .wl-imported {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+  }
+
+  /* Audit */
+  .audit { border: 1px dashed var(--brand); }
+  .audit-line { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--brand-text); overflow-wrap: anywhere; }
+  .audit-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .audit-meta b { font-family: var(--mono); color: var(--ink); }
+  .audit-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .audit-k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .audit-chip { font-size: 12px; font-weight: 700; background: var(--brand-soft); color: var(--brand-text); border-radius: 999px; padding: 3px 9px; }
+
+  /* Empty state / misc */
+  .copy-sheet { border: 1.5px dashed var(--brand); margin-top: 14px; }
+  .empty-state { text-align: center; padding: 26px 18px; color: var(--muted); }
+  .empty-title { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .empty-state p { margin: 0 0 14px; font-size: 13.5px; }
+  .badge-ok {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--good);
+    background: var(--good-soft);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .vault-status { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .vault-status.ok { color: var(--good); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: var(--toast-bg);
+    color: var(--toast-ink);
+    padding: 11px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    z-index: 50;
+    max-width: calc(100vw - 28px);
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sandbox-banner" role="note">
+    <p><strong>Free browser sandbox</strong> — runs 100% locally (0 bytes uploaded; turn off Wi-Fi or check DevTools → Network). Full version with batch file scrub, whitelist, audit receipt &amp; vault JSON export/import ($15+ one-time): <a href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener">https://evesea.gumroad.com/l/redactbox</a></p>
+    <p class="sb-hub"><a href="https://evesea0828-ops.github.io/webapp/" target="_blank" rel="noopener">SubLeak Studio hub — https://evesea0828-ops.github.io/webapp/</a></p>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>RedactBox</h1>
+      <span class="tag" data-i18n="tagline">AI Privacy Mask &amp; Unmask</span>
+      <span class="privacy-pill" data-i18n="privacy">100% Local · 0 Uploads</span>
+    </div>
+    <div class="controls-bar">
+      <div class="seg" role="group" aria-label="Language">
+        <button id="lang-en" type="button" class="active" aria-pressed="true">EN</button>
+        <button id="lang-ko" type="button" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="steps" role="tablist" aria-label="Workflow">
+    <button class="step active" id="tab-mask" type="button" role="tab" data-tab="mask" aria-selected="true" aria-controls="panel-mask"><span class="sn">1</span><span class="sl" data-i18n="tabMask">Mask</span></button>
+    <button class="step" id="tab-copy" type="button" role="tab" data-tab="copy" aria-selected="false" aria-controls="panel-copy"><span class="sn">2</span><span class="sl" data-i18n="tabCopy">Copy to AI</span></button>
+    <button class="step" id="tab-unmask" type="button" role="tab" data-tab="unmask" aria-selected="false" aria-controls="panel-unmask"><span class="sn">3</span><span class="sl" data-i18n="tabUnmask">Unmask</span></button>
+  </nav>
+
+  <main>
+    <!-- ============ STEP 1: MASK ============ -->
+    <section class="panel" id="panel-mask" role="tabpanel" aria-labelledby="tab-mask">
+      <div class="grid-2">
+        <div class="stack">
+          <div class="card">
+            <div class="sec-head">
+              <h2 data-i18n="s1Title">Paste text to mask</h2>
+              <span class="hint" data-i18n="s1Hint">Nothing leaves this device</span>
+            </div>
+            <textarea id="src-text" class="area" rows="9" spellcheck="false" data-i18n-ph="s1Ph" placeholder="Paste an email, contract, chat log, or code snippet…"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-dark" id="btn-sample" type="button" data-i18n="btnSample">Try sample text</button>
+              <button class="btn btn-ghost" id="btn-clear" type="button" data-i18n="btnClear">Clear</button>
+            </div>
+          </div>
+
+          <div class="card" id="card-batch-pro">
+            <div class="sec-head">
+              <h2 data-i18n="batchTitle">Batch file scrub</h2>
+              <span class="pro-badge">Pro</span>
+            </div>
+            <div class="pro-box">
+              <p data-i18n="proBatchText">Batch CSV / TXT / MD file scrub (one shared vault across files) is in the full version.</p>
+              <a class="pro-link" href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener" data-i18n="proLink">Get RedactBox — $15+ →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="sec-head">
+              <h2 data-i18n="rulesTitle">What to catch</h2>
+              <span class="hint" data-i18n="rulesHint">Tap to include or skip</span>
+            </div>
+            <div class="rules" id="rules-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <h2 data-i18n="dictTitle">Custom dictionary</h2>
+              <span class="hint" data-i18n="dictHint">Saved on this device only</span>
+            </div>
+            <form class="dict-form" id="dict-form" autocomplete="off">
+              <input class="inp" id="dict-input" type="text" maxlength="80" data-i18n-ph="dictPh" placeholder="e.g. Acme Corp, 김철수, Project Falcon" aria-label="Custom name" />
+              <select class="inp" id="dict-kind" aria-label="Kind">
+                <option value="name" data-i18n="kindName">Name</option>
+                <option value="company" data-i18n="kindCompany">Company</option>
+                <option value="project" data-i18n="kindProject">Project</option>
+              </select>
+              <button class="btn btn-primary" type="submit" id="btn-add-dict" data-i18n="btnAddDict">Add</button>
+            </form>
+            <div class="chips" id="dict-list"></div>
+            <div class="btn-row">
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-export-dict" data-i18n="btnExportDict">Export dict .json</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-import-dict" data-i18n="btnImportDict">Import dict .json</button>
+              <input type="file" id="dict-file-input" accept=".json,application/json" hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mask-bar">
+        <button class="btn btn-brand btn-xl btn-block" id="btn-mask" type="button" data-i18n="btnMask">Mask PII →</button>
+        <div class="inline-msg" id="mask-msg" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 2: COPY TO AI ============ -->
+    <section class="panel" id="panel-copy" role="tabpanel" aria-labelledby="tab-copy" hidden>
+      <div class="card hero">
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <div class="k" data-i18n="heroMasked">items masked locally</div>
+            <div class="v" id="hero-count">0</div>
+          </div>
+          <div class="hero-stat">
+            <div class="k" data-i18n="heroUploaded">bytes uploaded</div>
+            <div class="v ok">0</div>
+          </div>
+        </div>
+        <div class="hero-sub" id="hero-summary"></div>
+      </div>
+
+      <div class="warn-banner" data-i18n="warn">Check preview before pasting — regex catches structured PII; add custom names manually.</div>
+
+      <div class="card empty-state" id="copy-empty">
+        <div class="empty-title" data-i18n="copyEmptyTitle">Nothing masked yet</div>
+        <p data-i18n="copyEmptyBody">Paste text in step 1 and tap “Mask PII” to see the preview and mapping here.</p>
+        <button class="btn btn-brand" type="button" id="btn-go-step1" data-i18n="btnGoStep1">Go to step 1</button>
+      </div>
+
+      <div id="copy-body" hidden>
+        <div class="file-tabs" id="file-tabs" hidden></div>
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="sec-head">
+                <h2 data-i18n="origTitle">Original</h2>
+                <span class="hint" id="orig-hint"></span>
+              </div>
+              <div class="view" id="view-orig"></div>
+            </div>
+            <div class="card">
+              <div class="sec-head">
+                <h2 data-i18n="maskedTitle">Masked — safe to paste</h2>
+              </div>
+              <div class="view" id="view-masked"></div>
+              <div class="no-match-note" id="no-match-note" hidden data-i18n="noMatchNote">No sensitive items detected. Check your switches or add names to the custom dictionary.</div>
+              <div class="btn-row">
+                <button class="btn btn-brand" id="btn-copy-prompt" type="button" data-i18n="btnCopyPrompt">Copy with Safe Prompt</button>
+                <button class="btn btn-ghost" id="btn-copy-masked" type="button" data-i18n="btnCopyMasked">Copy Masked Text</button>
+                <button class="btn btn-ghost" id="btn-save-txt" type="button" data-i18n="btnSaveTxt">Save .txt</button>
+                <button class="btn btn-ghost" id="btn-save-combined" type="button" data-i18n="btnSaveCombined" hidden>Save combined .txt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="sec-head">
+                <h2 data-i18n="vaultTitle">Mapping Vault</h2>
+                <span class="hint" data-i18n="vaultHint">Kept only in this session · used to unmask the AI's reply</span>
+              </div>
+              <div class="vault" id="vault-list"></div>
+              <div class="btn-row">
+                <a class="btn btn-ghost btn-sm pro-ghost" href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener" data-i18n="proMapBtn">Pro · Vault JSON export / import</a>
+              </div>
+              <div class="hint" style="margin-top:6px" data-i18n="proMapHint">Mapping vault JSON export/import (to continue in a new session) is part of the full version. Exported files hold the real values — keep them private.</div>
+            </div>
+
+            <div class="card audit">
+              <div class="sec-head">
+                <h2 data-i18n="auditTitle">Audit Receipt</h2>
+              </div>
+              <div class="audit-line" id="audit-line"></div>
+              <div class="audit-meta" id="audit-meta"></div>
+              <div class="audit-cats" id="audit-cats"></div>
+              <div class="btn-row">
+                <a class="btn btn-ghost btn-sm pro-ghost" href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener" data-i18n="proAuditBtn">Pro · Export receipt</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-brand btn-xl btn-block" id="btn-next" type="button" style="margin-top:14px" data-i18n="btnNext">Next: Paste the AI's reply →</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 3: UNMASK ============ -->
+    <section class="panel" id="panel-unmask" role="tabpanel" aria-labelledby="tab-unmask" hidden>
+      <div class="card">
+        <div class="sec-head">
+          <h2 data-i18n="uTitle">Paste the AI's reply</h2>
+          <span class="hint" data-i18n="uHint">Tokens like [EMAIL_1] are swapped back locally</span>
+        </div>
+        <div class="vault-status" id="vault-status"></div>
+        <textarea id="reply-text" class="area" rows="7" spellcheck="false" data-i18n-ph="uPh" placeholder="Paste the AI's answer here — keep the [TOKEN_1] placeholders as they are…"></textarea>
+        <div class="inline-msg" id="unmask-msg" hidden></div>
+        <div class="btn-row">
+          <button class="btn btn-brand btn-xl" id="btn-unmask" type="button" data-i18n="btnUnmask">Unmask →</button>
+          <button class="btn btn-ghost" id="btn-clear-reply" type="button" data-i18n="btnClearReply">Clear</button>
+          <a class="btn btn-ghost pro-ghost" href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener" data-i18n="proImportMapBtn">Pro · Import map .json</a>
+        </div>
+      </div>
+
+      <div class="card" id="unmask-result-card" hidden style="margin-top:14px">
+        <div class="sec-head">
+          <h2 data-i18n="restoredTitle">Restored text</h2>
+          <span class="badge-ok" id="restored-count"></span>
+        </div>
+        <div class="view" id="view-restored"></div>
+        <div class="inline-warn" id="unknown-note" hidden></div>
+        <div class="btn-row">
+          <button class="btn btn-brand" id="btn-copy-restored" type="button" data-i18n="btnCopyRestored">Copy Restored Text</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="card copy-sheet" id="copy-sheet" hidden>
+    <div class="sec-head">
+      <h2 data-i18n="copySheetTitle">Long-press to copy</h2>
+      <span class="hint" data-i18n="copySheetHint">Tap the text below, then press and hold → Copy</span>
+    </div>
+    <div class="view" id="copy-sheet-text"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-sheet-close" data-i18n="btnClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     RedactBox Engine (pure JS — no DOM, unit-tested in QuickJS)
+     ===================================================================== */
+  const PREFIX_OF = {
+    email: "EMAIL", phone: "PHONE", card: "CARD", rrn: "KR_ID", ssn: "SSN",
+    account: "ACCOUNT", ip: "IP", secret: "SECRET", url: "URL",
+    name: "NAME", company: "COMPANY", project: "PROJECT"
+  };
+  const PREFIX_ORDER = ["EMAIL", "PHONE", "CARD", "KR_ID", "SSN", "ACCOUNT", "IP", "SECRET", "URL", "NAME", "COMPANY", "PROJECT"];
+  const TOKEN_RE = /\[(EMAIL|PHONE|CARD|KR_ID|SSN|ACCOUNT|IP|SECRET|URL|NAME|COMPANY|PROJECT)_(\d+)\]/gi;
+  const DEFAULT_RULES = {
+    email: true, phone: true, card: true, rrn: true, ssn: true,
+    account: true, ip: true, secret: true, url: true, custom: true
+  };
+  const TYPE_PRIORITY = {
+    secret: 0, url: 1, email: 2, card: 3, rrn: 4, ssn: 5,
+    account: 6, ip: 7, phone: 8, name: 9, company: 10, project: 11
+  };
+
+  const SAFE_PROMPT = {
+    en: "IMPORTANT: Keep every bracketed placeholder token (e.g. [EMAIL_1], [PHONE_1], [NAME_1]) completely unchanged and in its exact format so I can restore them later.\n\n",
+    ko: "중요: 대괄호 토큰(예: [EMAIL_1], [PHONE_1], [NAME_1])은 절대 수정·번역·삭제하지 말고 원래 형태 그대로 유지해 주세요.\n\n"
+  };
+
+  const SAMPLES = {
+    en: {
+      text: "From: Sarah Kim <sarah@acme.com>\n" +
+        "To: daniel.cho@acme-corp.io\n" +
+        "Date: 2026-12-22\n\n" +
+        "Hi Daniel,\n\n" +
+        "Please review the revised services agreement between Acme Corp and Northstar Launch.\n\n" +
+        "Contract owner: Sarah Kim\n" +
+        "Email: sarah@acme.com\n" +
+        "Phone: +1 (415) 555-2671\n" +
+        "SSN: 123-45-6789\n" +
+        "Card on file: 4532 0151 1283 0366\n" +
+        "Billing IP: 203.0.113.42\n\n" +
+        "Wire details — Acme Holdings bank account: 1234-56-789012\n" +
+        "Portal link: https://portal.acme-corp.io/reset?token=tok_9fA2kL7xQ1&user=sarah\n" +
+        "OpenAI key for the integration test: sk-live-demo91a2Kx7Qm9Pz4Wv8Tn3Rb6\n" +
+        "GitHub token: ghp_AbCdEfGhIjKlMnOpQrStUvWxYz1234567890\n\n" +
+        "Best regards,\n" +
+        "Sarah Kim",
+      dict: [
+        { text: "Sarah Kim", kind: "name" },
+        { text: "Daniel Cho", kind: "name" },
+        { text: "Acme Corp", kind: "company" },
+        { text: "Acme Holdings", kind: "company" },
+        { text: "Northstar Launch", kind: "project" }
+      ]
+    },
+    ko: {
+      text: "보낸사람: alice@company.com\n" +
+        "받는사람: minji.park@hanbit-tech.co.kr\n" +
+        "제목: [한빛테크] 12월 서비스 계약서 최종본\n\n" +
+        "안녕하세요, 김철수 팀장님.\n\n" +
+        "(주)한빛테크와 ‘스마트 교실 리포트’ 프로젝트 계약서를 보내드립니다.\n" +
+        "담당자: 김철수 (010-1234-5678)\n" +
+        "대표번호: 02-555-0199\n" +
+        "주민등록번호: 900101-1234567\n" +
+        "정산 계좌: 110-123-456789 (한빛은행)\n" +
+        "법인카드: 4242 4242 4242 4242\n" +
+        "VPN 접속 IP: 192.168.0.15\n\n" +
+        "계약 확인 링크: https://contract.hanbit-tech.co.kr/sign?key=Kx92mQ7pLz&doc=481\n" +
+        "API 키: AIzaSyD0eXaMpLeKeY1234567890abcdefghijk\n\n" +
+        "감사합니다.\n" +
+        "김철수 드림",
+      dict: [
+        { text: "김철수", kind: "name" },
+        { text: "한빛테크", kind: "company" },
+        { text: "스마트 교실 리포트", kind: "project" }
+      ]
+    }
+  };
+
+  function prefixFromToken(tok) {
+    const m = /^\[([A-Z_]+)_\d+\]$/.exec(String(tok || "").trim());
+    if (!m) return "";
+    return PREFIX_ORDER.indexOf(m[1]) >= 0 ? m[1] : "";
+  }
+  function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function isAsciiAlnum(ch) { return !!ch && /[0-9A-Za-z]/.test(ch); }
+  function isWhitelistedKey(prefix, value) { return prefix + "\u0000" + value; }
+
+  function boundaryOk(text, start, end) {
+    const before = start > 0 ? text.charAt(start - 1) : "";
+    const after = end < text.length ? text.charAt(end) : "";
+    if (isAsciiAlnum(before) || isAsciiAlnum(after)) return false;
+    if ((before === "-" || before === ".") && /[0-9]/.test(text.charAt(start - 2))) return false;
+    if ((after === "-" || after === ".") && /[0-9]/.test(text.charAt(end + 1))) return false;
+    return true;
+  }
+  function customBoundaryOk(term, text, start, end) {
+    const first = term.charAt(0), last = term.charAt(term.length - 1);
+    const before = start > 0 ? text.charAt(start - 1) : "";
+    const after = end < text.length ? text.charAt(end) : "";
+    if (isAsciiAlnum(first) && isAsciiAlnum(before)) return false;
+    if (isAsciiAlnum(last) && isAsciiAlnum(after)) return false;
+    return true;
+  }
+  function luhn(num) {
+    let sum = 0, alt = false;
+    for (let i = num.length - 1; i >= 0; i--) {
+      let d = num.charCodeAt(i) - 48;
+      if (d < 0 || d > 9) return false;
+      if (alt) { d *= 2; if (d > 9) d -= 9; }
+      sum += d; alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+  function digitsBetween(v, lo, hi) { const n = v.replace(/\D/g, "").length; return n >= lo && n <= hi; }
+
+  function scanRegex(text, re, type, out, opts) {
+    opts = opts || {};
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      if (!m[0] || m[0].length === 0) { re.lastIndex++; continue; }
+      const g = opts.group || 0;
+      let start, end;
+      if (g > 0) {
+        const val = m[g];
+        if (!val) continue;
+        end = m.index + m[0].length;
+        start = end - val.length;
+      } else {
+        start = m.index;
+        end = m.index + m[0].length;
+      }
+      if (opts.boundary === "word" && !boundaryOk(text, start, end)) { re.lastIndex = m.index + 1; continue; }
+      const value = text.slice(start, end);
+      if (opts.validate && !opts.validate(value, m, text, start, end)) { re.lastIndex = m.index + 1; continue; }
+      out.push({ type: type, start: start, end: end, value: value });
+    }
+  }
+
+  function detectAll(text, opts) {
+    opts = opts || {};
+    const rules = opts.rules || {};
+    const dict = Array.isArray(opts.dict) ? opts.dict : [];
+    const out = [];
+    const on = function (k) { return rules[k] !== false; };
+
+    /* ---- API keys & tokens ---- */
+    if (on("secret")) {
+      scanRegex(text, /\b(?:sk-(?:proj-|svcacct-|ant-)?[A-Za-z0-9_-]{20,}|sk_live_[A-Za-z0-9]{16,}|sk_test_[A-Za-z0-9]{16,}|pk_live_[A-Za-z0-9]{16,}|rk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{30,}|ya29\.[0-9A-Za-z_-]{20,}|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})/g, "secret", out, { boundary: "word" });
+      scanRegex(text, /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, "secret", out, { boundary: "word" });
+      scanRegex(text, /\bBearer\s+([A-Za-z0-9._~+\/-]{16,}=*)/gi, "secret", out, { group: 1, boundary: "word" });
+      scanRegex(text, /(?:api[_-]?key|apikey|secret(?:[_-]?key)?|access[_-]?token|auth[_-]?token|refresh[_-]?token|token|password|passwd|pwd)["']?\s*[:=]\s*["']?([A-Za-z0-9_.\-]{11,}[A-Za-z0-9_\-])/gi, "secret", out, {
+        group: 1,
+        boundary: "word",
+        validate: function (v, m, t) {
+          let i = m.index;
+          while (i > 0 && /[A-Za-z0-9_$]/.test(t.charAt(i - 1))) i--;
+          const c = t.charAt(i - 1);
+          if (c === "?" || c === "&" || c === "/") return false;
+          if (v.charAt(0) === "[") return false;
+          return true;
+        }
+      });
+    }
+
+    /* ---- URLs with secret query params ---- */
+    if (on("url")) {
+      const urlRe = /https?:\/\/[^\s"'<>`]+/gi;
+      let m;
+      while ((m = urlRe.exec(text)) !== null) {
+        const urlStart = m.index;
+        let urlEnd = urlStart + m[0].length;
+        while (urlEnd > urlStart && /[.,;:!?)\]}'"]/.test(text.charAt(urlEnd - 1))) urlEnd--;
+        const u = text.slice(urlStart, urlEnd);
+        const qIdx = u.indexOf("?");
+        if (qIdx < 0) continue;
+        const hashIdx = u.indexOf("#");
+        const qEnd = hashIdx > qIdx ? hashIdx : u.length;
+        const queryPart = u.slice(qIdx, qEnd);
+        const paramRe = /([?&])((?:access[_-]?token|refresh[_-]?token|api[_-]?key|apikey|auth[_-]?token|token|key|secret(?:[_-]?key)?|sig|signature|auth|code|password|pwd|session|sid))=([^&#\s"']*)/gi;
+        let pm;
+        while ((pm = paramRe.exec(queryPart)) !== null) {
+          const val = pm[3];
+          if (!val) continue;
+          let valEnd = urlStart + qIdx + pm.index + pm[0].length;
+          let valStart = valEnd - val.length;
+          while (valEnd > valStart && /[.,;:!?)\]}'"`]/.test(text.charAt(valEnd - 1))) valEnd--;
+          if (valEnd <= valStart) continue;
+          out.push({ type: "url", start: valStart, end: valEnd, value: text.slice(valStart, valEnd) });
+        }
+      }
+    }
+
+    /* ---- Card numbers (Luhn) ---- */
+    if (on("card")) {
+      const luhnCheck = function (v) { const d = v.replace(/\D/g, ""); return (d.length === 15 || d.length === 16) && luhn(d); };
+      scanRegex(text, /\b\d{4}([-\s])\d{4}\1\d{4}\1\d{4}\b/g, "card", out, { boundary: "word", validate: luhnCheck });
+      scanRegex(text, /\b\d{16}\b/g, "card", out, { boundary: "word", validate: luhnCheck });
+      scanRegex(text, /\b3[47]\d{2}[-\s]?\d{6}[-\s]?\d{5}\b/g, "card", out, { boundary: "word", validate: luhnCheck });
+      scanRegex(text, /\b\d{4}([-\s])\d{6}\1\d{5}\b/g, "card", out, { boundary: "word", validate: luhnCheck });
+    }
+
+    /* ---- Korean RRN ---- */
+    if (on("rrn")) {
+      scanRegex(text, /\b\d{6}-[1-4]\d{6}\b/g, "rrn", out, {
+        boundary: "word",
+        validate: function (v) {
+          const mm = parseInt(v.slice(2, 4), 10), dd = parseInt(v.slice(4, 6), 10);
+          return mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31;
+        }
+      });
+    }
+
+    /* ---- US SSN ---- */
+    if (on("ssn")) {
+      scanRegex(text, /\b\d{3}-\d{2}-\d{4}\b/g, "ssn", out, {
+        boundary: "word",
+        validate: function (v) {
+          const a = parseInt(v.slice(0, 3), 10), b = parseInt(v.slice(4, 6), 10), c = parseInt(v.slice(7), 10);
+          return a > 0 && a < 900 && a !== 666 && b > 0 && c > 0;
+        }
+      });
+    }
+
+    /* ---- Emails ---- */
+    if (on("email")) {
+      scanRegex(text, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g, "email", out, {
+        boundary: "word",
+        validate: function (v) { return !/^\./.test(v) && v.indexOf("..") < 0 && /\.([A-Za-z]{2,})$/.test(v); }
+      });
+    }
+
+    /* ---- IPv4 ---- */
+    if (on("ip")) {
+      scanRegex(text, /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, "ip", out, {
+        boundary: "word",
+        validate: function (v, m, t, s, e) {
+          if (t.charAt(e) === "." && /\d/.test(t.charAt(e + 1))) return false;
+          if (t.charAt(s - 1) === "." && /\d/.test(t.charAt(s - 2))) return false;
+          const p = v.split(".");
+          if (p.length !== 4) return false;
+          for (let i = 0; i < 4; i++) {
+            if (!/^\d{1,3}$/.test(p[i])) return false;
+            if (p[i].length > 1 && p[i].charAt(0) === "0") return false;
+            if (parseInt(p[i], 10) > 255) return false;
+          }
+          return true;
+        }
+      });
+    }
+
+    /* ---- Phone numbers (international · US · Korean) ---- */
+    if (on("phone")) {
+      scanRegex(text, /\+\d{1,3}[\s.-]?(?:\(?\d{1,4}\)?[\s.-]?){1,4}\d{2,4}/g, "phone", out, { boundary: "word", validate: function (v) { return digitsBetween(v, 7, 15); } });
+      scanRegex(text, /(?:1[\s.-])?\(\d{3}\)[\s.-]?\d{3}[\s.-]?\d{4}/g, "phone", out, { boundary: "word" });
+      scanRegex(text, /\b(?:1[\s.-])?\d{3}[\s.-]\d{3}[\s.-]\d{4}\b/g, "phone", out, { boundary: "word" });
+      scanRegex(text, /\b(?:\+?82[\s.-]?)?0?1[016789][\s.-]?\d{3,4}[\s.-]?\d{4}\b/g, "phone", out, {
+        boundary: "word",
+        validate: function (v) { const n = v.replace(/\D/g, "").length; return n >= 10 && n <= 12; }
+      });
+      scanRegex(text, /\b(?:\+?82[\s.-]?)?0?(?:2|[3-6]\d)[\s.-]\d{3,4}[\s.-]\d{4}\b/g, "phone", out, { boundary: "word" });
+    }
+
+    /* ---- Bank accounts / IBAN ---- */
+    if (on("account")) {
+      scanRegex(text, /\b\d{2,6}-\d{2,6}-\d{5,8}\b/g, "account", out, { boundary: "word" });
+      scanRegex(text, /\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b/g, "account", out, {
+        boundary: "word",
+        validate: function (v) { return /\d/.test(v.slice(4)); }
+      });
+      scanRegex(text, /(?:account(?:\s*(?:no\.?|number|#))?|acct\.?|계좌(?:번호)?)(?:\s+is)?\s*[:#.=]?\s*(\d[\d-]{5,}\d)/gi, "account", out, { group: 1, boundary: "word" });
+    }
+
+    /* ---- Custom dictionary (names · companies · projects) ---- */
+    if (on("custom")) {
+      for (let i = 0; i < dict.length; i++) {
+        const entry = dict[i] || {};
+        const term = String(entry.text == null ? "" : entry.text).trim();
+        if (!term) continue;
+        const kind = entry.kind === "company" ? "company" : entry.kind === "project" ? "project" : "name";
+        const re = new RegExp(escapeRegExp(term), "gi");
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          if (!m[0]) { re.lastIndex++; continue; }
+          const s = m.index, e = s + m[0].length;
+          if (!customBoundaryOk(term, text, s, e)) continue;
+          out.push({ type: kind, start: s, end: e, value: text.slice(s, e) });
+        }
+      }
+    }
+
+    return out;
+  }
+
+  function resolveMatches(cands) {
+    const list = cands.slice().sort(function (a, b) {
+      if (a.start !== b.start) return a.start - b.start;
+      const la = a.end - a.start, lb = b.end - b.start;
+      if (la !== lb) return lb - la;
+      return (TYPE_PRIORITY[a.type] == null ? 99 : TYPE_PRIORITY[a.type]) - (TYPE_PRIORITY[b.type] == null ? 99 : TYPE_PRIORITY[b.type]);
+    });
+    const picked = [];
+    let lastEnd = -1;
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (c.start < lastEnd) continue;
+      picked.push(c);
+      lastEnd = c.end;
+    }
+    return picked;
+  }
+
+  function createSession() {
+    return { entries: [], tokenByKey: Object.create(null), counters: {}, whitelist: Object.create(null) };
+  }
+  function applyWhitelist(session, list) {
+    if (!Array.isArray(list)) return;
+    for (let i = 0; i < list.length; i++) {
+      const w = list[i];
+      if (w && typeof w.prefix === "string" && typeof w.value === "string") {
+        session.whitelist[isWhitelistedKey(w.prefix, w.value)] = true;
+      }
+    }
+  }
+
+  function maskText(text, opts) {
+    text = String(text == null ? "" : text);
+    opts = opts || {};
+    const rules = Object.assign({}, DEFAULT_RULES, opts.rules || {});
+    const dict = Array.isArray(opts.dict) ? opts.dict : [];
+    const session = opts.session || createSession();
+    if (opts.whitelist) applyWhitelist(session, opts.whitelist);
+
+    const cands = detectAll(text, { rules: rules, dict: dict });
+    const picked = resolveMatches(cands);
+    const matches = [];
+    const mapping = [];
+    const seenToken = Object.create(null);
+    const counts = {};
+    let maskedOccurrences = 0;
+
+    for (let i = 0; i < picked.length; i++) {
+      const c = picked[i];
+      const prefix = PREFIX_OF[c.type];
+      const key = isWhitelistedKey(prefix, c.value);
+      let token = session.tokenByKey[key];
+      if (!token) {
+        const n = (session.counters[prefix] || 0) + 1;
+        session.counters[prefix] = n;
+        token = "[" + prefix + "_" + n + "]";
+        session.tokenByKey[key] = token;
+        session.entries.push({ token: token, value: c.value, type: c.type, prefix: prefix });
+      }
+      const excluded = !!session.whitelist[key];
+      matches.push({ start: c.start, end: c.end, type: c.type, prefix: prefix, token: token, value: c.value, whitelisted: excluded });
+      if (!seenToken[token]) {
+        seenToken[token] = true;
+        mapping.push({ token: token, value: c.value, type: c.type, prefix: prefix, whitelisted: excluded });
+        if (!excluded) counts[prefix] = (counts[prefix] || 0) + 1;
+      }
+      if (!excluded) maskedOccurrences++;
+    }
+
+    let masked = "";
+    let pos = 0;
+    for (let i = 0; i < matches.length; i++) {
+      const m = matches[i];
+      masked += text.slice(pos, m.start);
+      masked += m.whitelisted ? text.slice(m.start, m.end) : m.token;
+      pos = m.end;
+    }
+    masked += text.slice(pos);
+
+    let total = 0;
+    for (let i = 0; i < mapping.length; i++) if (!mapping[i].whitelisted) total++;
+
+    return {
+      masked: masked, matches: matches, mapping: mapping, counts: counts,
+      total: total, occurrences: maskedOccurrences, detected: matches.length
+    };
+  }
+
+  function maskFiles(files, opts) {
+    opts = opts || {};
+    const session = createSession();
+    applyWhitelist(session, opts.whitelist);
+    const outFiles = [];
+    const list = Array.isArray(files) ? files : [];
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i] || {};
+      const ftext = String(f.text == null ? "" : f.text);
+      const res = maskText(ftext, { rules: opts.rules, dict: opts.dict, session: session });
+      res.sourceText = ftext;
+      outFiles.push({ name: String(f.name || ("file-" + (i + 1) + ".txt")), text: ftext, result: res });
+    }
+    return { files: outFiles, session: session };
+  }
+
+  function mergeMappings(list) {
+    const seen = Object.create(null);
+    const out = [];
+    (list || []).forEach(function (m) {
+      if (!m || typeof m.token !== "string" || typeof m.value !== "string") return;
+      const k = m.token.toUpperCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({
+        token: m.token, value: m.value, type: String(m.type || ""),
+        prefix: m.prefix || prefixFromToken(m.token), whitelisted: !!m.whitelisted
+      });
+    });
+    return out;
+  }
+
+  function unmaskText(text, mapping) {
+    text = String(text == null ? "" : text);
+    const map = Object.create(null);
+    if (Array.isArray(mapping)) {
+      mapping.forEach(function (m) { if (m && m.token) map[String(m.token).toUpperCase()] = m.value; });
+    } else if (mapping && typeof mapping === "object") {
+      Object.keys(mapping).forEach(function (k) { map[String(k).toUpperCase()] = mapping[k]; });
+    }
+    let restored = 0;
+    const unknown = [];
+    const re = new RegExp(TOKEN_RE.source, "gi");
+    const out = text.replace(re, function (whole, prefix, num) {
+      const key = ("[" + prefix + "_" + num + "]").toUpperCase();
+      if (Object.prototype.hasOwnProperty.call(map, key)) { restored++; return map[key]; }
+      if (unknown.indexOf(whole) < 0) unknown.push(whole);
+      return whole;
+    });
+    return { text: out, restored: restored, unknown: unknown, changed: out !== text };
+  }
+
+  function withSafePrompt(maskedText, lang) {
+    const p = SAFE_PROMPT[lang] || SAFE_PROMPT.en;
+    return p + String(maskedText == null ? "" : maskedText);
+  }
+
+  function buildMapExport(mapping, whitelist) {
+    return {
+      app: "RedactBox",
+      type: "redactbox-map",
+      version: 1,
+      created: new Date().toISOString(),
+      entries: (mapping || []).map(function (m) {
+        return { token: m.token, value: m.value, type: m.type || "", prefix: m.prefix || prefixFromToken(m.token) };
+      }),
+      whitelist: (whitelist || []).map(function (w) { return { prefix: w.prefix, value: w.value }; })
+    };
+  }
+
+  function parseMapImport(input) {
+    let data = input;
+    if (typeof input === "string") {
+      try { data = JSON.parse(input); } catch (e) { return { ok: false, error: "json" }; }
+    }
+    if (!data || typeof data !== "object") return { ok: false, error: "shape" };
+    let arr = data.entries;
+    if (!Array.isArray(arr) && Array.isArray(data.mapping)) arr = data.mapping;
+    if (!Array.isArray(arr)) return { ok: false, error: "shape" };
+    const seen = Object.create(null);
+    const mapping = [];
+    arr.forEach(function (item) {
+      if (!item || typeof item.token !== "string" || typeof item.value !== "string") return;
+      const tok = item.token.trim();
+      const prefix = prefixFromToken(tok);
+      if (!prefix) return;
+      const k = tok.toUpperCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      mapping.push({ token: tok, value: item.value, type: String(item.type || ""), prefix: prefix, whitelisted: false });
+    });
+    if (!mapping.length) return { ok: false, error: "empty" };
+    const whitelist = [];
+    if (Array.isArray(data.whitelist)) {
+      data.whitelist.forEach(function (w) {
+        if (w && typeof w.value === "string" && typeof w.prefix === "string") whitelist.push({ prefix: w.prefix, value: w.value });
+      });
+    }
+    return { ok: true, mapping: mapping, whitelist: whitelist };
+  }
+
+  function buildDictExport(dict) {
+    return {
+      app: "RedactBox",
+      type: "redactbox-dict",
+      version: 1,
+      created: new Date().toISOString(),
+      entries: (dict || []).map(function (d) { return { text: d.text, kind: d.kind }; })
+    };
+  }
+  function parseDictImport(input) {
+    let data = input;
+    if (typeof input === "string") {
+      try { data = JSON.parse(input); } catch (e) { return { ok: false, error: "json" }; }
+    }
+    let arr = null;
+    if (Array.isArray(data)) arr = data;
+    else if (data && typeof data === "object" && Array.isArray(data.entries)) arr = data.entries;
+    if (!Array.isArray(arr)) return { ok: false, error: "shape" };
+    const seen = Object.create(null);
+    const entries = [];
+    arr.forEach(function (item) {
+      let text = "", kind = "name";
+      if (typeof item === "string") text = item;
+      else if (item && typeof item === "object") {
+        text = typeof item.text === "string" ? item.text : (typeof item.name === "string" ? item.name : "");
+        if (item.kind === "company" || item.kind === "project" || item.kind === "name") kind = item.kind;
+      }
+      text = String(text || "").trim().replace(/\s+/g, " ").slice(0, 80);
+      if (!text) return;
+      const k = kind + "\u0000" + text.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      entries.push({ text: text, kind: kind });
+    });
+    if (!entries.length) return { ok: false, error: "empty" };
+    return { ok: true, entries: entries };
+  }
+
+  const ROOT = (typeof window !== "undefined") ? window : (typeof globalThis !== "undefined" ? globalThis : this);
+  ROOT.RedactBoxEngine = {
+    maskText: maskText, maskFiles: maskFiles, unmaskText: unmaskText, detectAll: detectAll,
+    resolveMatches: resolveMatches, luhn: luhn, createSession: createSession, applyWhitelist: applyWhitelist,
+    mergeMappings: mergeMappings, withSafePrompt: withSafePrompt, SAFE_PROMPT: SAFE_PROMPT,
+    buildMapExport: buildMapExport, parseMapImport: parseMapImport,
+    buildDictExport: buildDictExport, parseDictImport: parseDictImport,
+    prefixFromToken: prefixFromToken, PREFIX_OF: PREFIX_OF, PREFIX_ORDER: PREFIX_ORDER,
+    DEFAULT_RULES: DEFAULT_RULES, TOKEN_RE: TOKEN_RE, SAMPLES: SAMPLES
+  };
+
+  if (typeof document === "undefined" || !document.getElementById) return;
+
+  /* =====================================================================
+     UI
+     ===================================================================== */
+  const I18N = {
+    en: {
+      tagline: "AI Privacy Mask & Unmask",
+      privacy: "100% Local · 0 Uploads",
+      tabMask: "Mask", tabCopy: "Copy to AI", tabUnmask: "Unmask",
+      s1Title: "Paste text to mask",
+      s1Hint: "Nothing leaves this device",
+      s1Ph: "Paste an email, contract, chat log, or code snippet…",
+      btnSample: "Try sample text",
+      btnClear: "Clear",
+      batchTitle: "Batch file scrub",
+      batchHint: "CSV · TXT · MD — stays on this device",
+      batchDrop: "Drop .csv, .txt, or .md files here",
+      btnChooseFiles: "Choose files",
+      batchNote: "Files are read locally (UTF-8, with EUC-KR fallback). One shared token vault across every file.",
+      proBatchText: "Batch CSV / TXT / MD file scrub (one shared vault across files) is in the full version.",
+      proLink: "Get RedactBox — $15+ →",
+      proWlLabel: "Whitelist",
+      proWlHint: "Per-token whitelist toggle is part of the full version ($15+).",
+      proMapBtn: "Pro · Vault JSON export / import",
+      proMapHint: "Mapping vault JSON export/import (to continue in a new session) is part of the full version. Exported files hold the real values — keep them private.",
+      proAuditBtn: "Pro · Export receipt",
+      proImportMapBtn: "Pro · Import map .json",
+      rulesTitle: "What to catch",
+      rulesHint: "Tap to include or skip",
+      rules: {
+        email: { name: "Email addresses", ex: "alice@company.com → [EMAIL_1]" },
+        phone: { name: "Phone numbers", ex: "+1 (415) 555-2671 · 010-1234-5678 → [PHONE_1]" },
+        card: { name: "Card numbers", ex: "16-digit, Luhn-checked → [CARD_1]" },
+        rrn: { name: "Korean RRN", ex: "900101-1234567 → [KR_ID_1]" },
+        ssn: { name: "US SSN", ex: "123-45-6789 → [SSN_1]" },
+        account: { name: "Bank accounts", ex: "110-123-456789 · IBAN → [ACCOUNT_1]" },
+        ip: { name: "IP addresses", ex: "203.0.113.42 → [IP_1]" },
+        secret: { name: "API keys & tokens", ex: "sk-… · AIza… · ghp_… → [SECRET_1]" },
+        url: { name: "URL secrets", ex: "?token=… &key=… → [URL_1]" },
+        custom: { name: "Custom names", ex: "People · companies · projects → [NAME_1]" }
+      },
+      dictTitle: "Custom dictionary",
+      dictHint: "Saved on this device only",
+      dictPh: "e.g. Acme Corp, 김철수, Project Falcon",
+      kindName: "Name", kindCompany: "Company", kindProject: "Project",
+      kinds: { name: "Name", company: "Company", project: "Project" },
+      btnAddDict: "Add",
+      dictEmpty: "No custom names yet — add people, companies, or project names to catch them every time.",
+      removeAria: "Remove",
+      btnExportDict: "Export dict .json",
+      btnImportDict: "Import dict .json",
+      toastDictAdded: "Added “{t}” to the dictionary",
+      toastDictExists: "Already in the dictionary",
+      toastDictRemoved: "Removed from the dictionary",
+      toastNoDict: "No custom names to export yet",
+      toastDictExported: "redactbox-dictionary.json saved",
+      toastDictImported: function (n) { return n + " name" + (n === 1 ? "" : "s") + " added to the dictionary"; },
+      toastDictImportFail: "That file is not a valid RedactBox dictionary",
+      btnMask: "Mask PII →",
+      msgEmptyText: "Paste or type some text first.",
+      heroMasked: "items masked locally",
+      heroUploaded: "bytes uploaded",
+      warn: "Check preview before pasting — regex catches structured PII; add custom names manually.",
+      copyEmptyTitle: "Nothing masked yet",
+      copyEmptyBody: "Paste text in step 1 and tap “Mask PII” to see the preview and mapping here.",
+      btnGoStep1: "Go to step 1",
+      origTitle: "Original",
+      origHint: function (n) { return n + " match" + (n === 1 ? "" : "es") + " highlighted"; },
+      maskedTitle: "Masked — safe to paste",
+      noMatchNote: "No sensitive items detected. Check your switches or add names to the custom dictionary.",
+      btnCopyPrompt: "Copy with Safe Prompt",
+      copiedPrompt: "Masked text + safe prompt copied",
+      btnCopyMasked: "Copy Masked Text",
+      btnSaveTxt: "Save .txt",
+      btnSaveCombined: "Save combined .txt",
+      copiedMasked: "Masked text copied",
+      copyFallback: "Text selected below — long-press to copy",
+      copySheetTitle: "Long-press to copy",
+      copySheetHint: "Tap the text below, then press and hold → Copy",
+      btnClose: "Close",
+      toastSavedTxt: "Masked .txt saved",
+      toastSavedCombined: "Combined .txt saved",
+      vaultTitle: "Mapping Vault",
+      vaultHint: "Kept only in this session · used to unmask the AI's reply",
+      vaultEmpty: "No tokens yet.",
+      btnCopyShort: "Copy",
+      copiedValue: "Original value copied",
+      wlMasked: "Masked",
+      wlShown: "Shown",
+      wlHint: "Tap to show this value as-is (excluded from masking)",
+      wlAria: function (t) { return "Toggle masking for " + t; },
+      importedTag: "Imported",
+      toastWhitelisted: "Shown as-is in the preview",
+      toastMaskedBack: "Masked again",
+      btnExportMap: "Export map .json",
+      btnImportMap: "Import map .json",
+      mapNote: "Mapping files hold the real values — keep them private. Import one later to unmask in a new session.",
+      toastNoMap: "Nothing in the vault to export yet",
+      toastMapExported: "redactbox-map.json saved",
+      toastMapImported: function (n) { return n + " token" + (n === 1 ? "" : "s") + " imported into the vault"; },
+      toastMapImportFail: "That file is not a valid RedactBox map",
+      auditTitle: "Audit Receipt",
+      auditLine: function (n) { return n + " items masked locally · 0 bytes uploaded"; },
+      auditReceipt: "Receipt",
+      auditCreated: "Created",
+      auditCats: "By category",
+      btnCopyAudit: "Copy receipt",
+      auditCopied: "Audit receipt copied",
+      btnNext: "Next: Paste the AI's reply →",
+      uTitle: "Paste the AI's reply",
+      uHint: "Tokens like [EMAIL_1] are swapped back locally",
+      uPh: "Paste the AI's answer here — keep the [TOKEN_1] placeholders as they are…",
+      btnUnmask: "Unmask →",
+      btnClearReply: "Clear",
+      msgNoVault: "No mapping in this session yet. Mask some text in step 1 first, or import a redactbox-map.json.",
+      msgEmptyReply: "Paste the AI's reply first.",
+      msgNoTokens: "No known tokens were found in this reply. Paste the answer that used your [EMAIL_1]-style tokens.",
+      restoredTitle: "Restored text",
+      restoredCount: function (n) { return n + " token" + (n === 1 ? "" : "s") + " restored locally"; },
+      unknownNote: function (n, list) { return n + " unknown token" + (n === 1 ? "" : "s") + " left untouched: " + list; },
+      btnCopyRestored: "Copy Restored Text",
+      copiedRestored: "Restored text copied",
+      vaultStatus: function (n) { return n + " token" + (n === 1 ? "" : "s") + " ready to unmask"; },
+      vaultStatusEmpty: "No mapping loaded — mask text first, or import a redactbox-map.json",
+      filesCount: function (n) { return n + " file" + (n === 1 ? "" : "s"); },
+      tokenCount: function (n) { return n === 0 ? "no PII" : n + " token" + (n === 1 ? "" : "s"); },
+      toastNoFiles: "No supported files (.csv, .txt, .md) found",
+      toastReadFail: "Could not read that file",
+      toastFilesMasked: function (n) { return n + " file" + (n === 1 ? "" : "s") + " masked locally"; },
+      toastSkipped: function (n) { return n + " unsupported file" + (n === 1 ? "" : "s") + " skipped"; },
+      sampleToast: "Sample loaded — demo names added to the dictionary",
+      clearedToast: "Cleared",
+      chip: {
+        EMAIL: function (n) { return n + " Email" + (n === 1 ? "" : "s"); },
+        PHONE: function (n) { return n + " Phone" + (n === 1 ? "" : "s"); },
+        CARD: function (n) { return n + " Card" + (n === 1 ? "" : "s"); },
+        KR_ID: function (n) { return n + " Korean RRN"; },
+        SSN: function (n) { return n + " SSN"; },
+        ACCOUNT: function (n) { return n + " Account" + (n === 1 ? "" : "s"); },
+        IP: function (n) { return n + " IP"; },
+        SECRET: function (n) { return n + " API Key" + (n === 1 ? "" : "s"); },
+        URL: function (n) { return n + " URL Token" + (n === 1 ? "" : "s"); },
+        NAME: function (n) { return n + " Name" + (n === 1 ? "" : "s"); },
+        COMPANY: function (n) { return n + " Compan" + (n === 1 ? "y" : "ies"); },
+        PROJECT: function (n) { return n + " Project" + (n === 1 ? "" : "s"); }
+      }
+    },
+    ko: {
+      tagline: "AI 개인정보 가림·원복",
+      privacy: "100% 로컬 · 업로드 0",
+      tabMask: "가리기", tabCopy: "AI로 복사", tabUnmask: "원복",
+      s1Title: "가릴 텍스트 붙여넣기",
+      s1Hint: "이 기기 밖으로 나가지 않아요",
+      s1Ph: "이메일, 계약서, 대화 기록, 코드 조각을 붙여넣으세요…",
+      btnSample: "샘플 텍스트 불러오기",
+      btnClear: "지우기",
+      batchTitle: "파일 일괄 가리기",
+      batchHint: "CSV · TXT · MD — 이 기기에서만 처리",
+      batchDrop: ".csv, .txt, .md 파일을 여기에 끌어다 놓으세요",
+      btnChooseFiles: "파일 선택",
+      batchNote: "파일은 로컬에서 읽어요(UTF-8, 안 되면 EUC-KR). 모든 파일이 하나의 토큰 보관함을 함께 써요.",
+      proBatchText: "CSV / TXT / MD 파일 일괄 가리기(파일끼리 보관함 공유)는 전체 버전에 들어 있어요.",
+      proLink: "RedactBox 전체 버전 받기 — $15+ →",
+      proWlLabel: "화이트리스트",
+      proWlHint: "토큰별 화이트리스트 전환은 전체 버전($15+)에 포함돼요.",
+      proMapBtn: "Pro · 보관함 JSON 내보내기·가져오기",
+      proMapHint: "매핑 보관함 JSON 내보내기·가져오기(새 세션에서 이어 쓰기)는 전체 버전에 포함돼요. 내보낸 파일에는 실제 값이 들어 있으니 안전하게 보관하세요.",
+      proAuditBtn: "Pro · 영수증 내보내기",
+      proImportMapBtn: "Pro · 매핑 .json 가져오기",
+      rulesTitle: "무엇을 가릴까요",
+      rulesHint: "탭해서 켜고 끄기",
+      rules: {
+        email: { name: "이메일 주소", ex: "alice@company.com → [EMAIL_1]" },
+        phone: { name: "전화번호", ex: "+1 (415) 555-2671 · 010-1234-5678 → [PHONE_1]" },
+        card: { name: "카드번호", ex: "16자리, Luhn 검증 → [CARD_1]" },
+        rrn: { name: "주민등록번호", ex: "900101-1234567 → [KR_ID_1]" },
+        ssn: { name: "미국 SSN", ex: "123-45-6789 → [SSN_1]" },
+        account: { name: "은행 계좌", ex: "110-123-456789 · IBAN → [ACCOUNT_1]" },
+        ip: { name: "IP 주소", ex: "203.0.113.42 → [IP_1]" },
+        secret: { name: "API 키·토큰", ex: "sk-… · AIza… · ghp_… → [SECRET_1]" },
+        url: { name: "URL 비밀값", ex: "?token=… &key=… → [URL_1]" },
+        custom: { name: "사용자 이름", ex: "사람 · 회사 · 프로젝트 → [NAME_1]" }
+      },
+      dictTitle: "사용자 사전",
+      dictHint: "이 기기에만 저장돼요",
+      dictPh: "예: Acme Corp, 김철수, 프로젝트 팔콘",
+      kindName: "이름", kindCompany: "회사", kindProject: "프로젝트",
+      kinds: { name: "이름", company: "회사", project: "프로젝트" },
+      btnAddDict: "추가",
+      dictEmpty: "아직 등록한 이름이 없어요 — 사람·회사·프로젝트 이름을 추가하면 매번 자동으로 가려줘요.",
+      removeAria: "삭제",
+      btnExportDict: "사전 .json 내보내기",
+      btnImportDict: "사전 .json 가져오기",
+      toastDictAdded: "사전에 “{t}” 추가됨",
+      toastDictExists: "이미 사전에 있어요",
+      toastDictRemoved: "사전에서 삭제됨",
+      toastNoDict: "내보낼 사용자 이름이 없어요",
+      toastDictExported: "redactbox-dictionary.json 저장됨",
+      toastDictImported: function (n) { return "사전에 이름 " + n + "개를 추가했어요"; },
+      toastDictImportFail: "올바른 RedactBox 사전 파일이 아니에요",
+      btnMask: "개인정보 가리기 →",
+      msgEmptyText: "먼저 텍스트를 붙여넣거나 입력하세요.",
+      heroMasked: "로컬에서 가린 항목",
+      heroUploaded: "업로드한 바이트",
+      warn: "붙여넣기 전에 미리보기를 확인하세요 — 정규식은 정형 개인정보를 잡고, 이름은 직접 추가해야 해요.",
+      copyEmptyTitle: "아직 가린 텍스트가 없어요",
+      copyEmptyBody: "1단계에서 텍스트를 붙여넣고 ‘개인정보 가리기’를 누르면 여기에 미리보기와 매핑이 표시돼요.",
+      btnGoStep1: "1단계로 가기",
+      origTitle: "원본",
+      origHint: function (n) { return n + "개 항목 강조됨"; },
+      maskedTitle: "가린 텍스트 — 붙여넣어도 안전",
+      noMatchNote: "감지된 민감 정보가 없어요. 켜고 끈 항목을 확인하거나 사용자 사전에 이름을 추가해 보세요.",
+      btnCopyPrompt: "안전 프롬프트와 함께 복사",
+      copiedPrompt: "가린 텍스트와 안전 프롬프트를 복사했어요",
+      btnCopyMasked: "가린 텍스트 복사",
+      btnSaveTxt: ".txt 저장",
+      btnSaveCombined: "합본 .txt 저장",
+      copiedMasked: "가린 텍스트를 복사했어요",
+      copyFallback: "아래 텍스트를 선택했어요 — 길게 눌러 복사하세요",
+      copySheetTitle: "길게 눌러 복사",
+      copySheetHint: "아래 텍스트를 탭한 뒤 길게 눌러 ‘복사’를 고르세요",
+      btnClose: "닫기",
+      toastSavedTxt: "가린 .txt 파일 저장됨",
+      toastSavedCombined: "합본 .txt 파일 저장됨",
+      vaultTitle: "매핑 보관함",
+      vaultHint: "이번 세션에만 보관 · AI 답변 원복에 사용",
+      vaultEmpty: "아직 토큰이 없어요.",
+      btnCopyShort: "복사",
+      copiedValue: "원본 값을 복사했어요",
+      wlMasked: "가림",
+      wlShown: "노출",
+      wlHint: "탭하면 이 값을 가리지 않고 그대로 보여줘요",
+      wlAria: function (t) { return t + " 가림 설정 전환"; },
+      importedTag: "가져옴",
+      toastWhitelisted: "미리보기에서 원래 값 그대로 표시",
+      toastMaskedBack: "다시 가렸어요",
+      btnExportMap: "매핑 .json 내보내기",
+      btnImportMap: "매핑 .json 가져오기",
+      mapNote: "매핑 파일에는 실제 원본 값이 들어 있어요 — 안전하게 보관하세요. 나중에 가져오면 새 세션에서도 원복할 수 있어요.",
+      toastNoMap: "내보낼 매핑이 아직 없어요",
+      toastMapExported: "redactbox-map.json 저장됨",
+      toastMapImported: function (n) { return "토큰 " + n + "개를 보관함에 불러왔어요"; },
+      toastMapImportFail: "올바른 RedactBox 매핑 파일이 아니에요",
+      auditTitle: "감사 영수증",
+      auditLine: function (n) { return n + "개 항목 로컬에서 가림 · 업로드 0바이트"; },
+      auditReceipt: "영수증",
+      auditCreated: "생성",
+      auditCats: "분류별",
+      btnCopyAudit: "영수증 복사",
+      auditCopied: "감사 영수증을 복사했어요",
+      btnNext: "다음: AI 답변 붙여넣기 →",
+      uTitle: "AI 답변 붙여넣기",
+      uHint: "[EMAIL_1] 같은 토큰을 로컬에서 원래 값으로 되돌려요",
+      uPh: "AI가 답한 내용을 여기에 붙여넣으세요 — [TOKEN_1] 자리표시자는 그대로 두세요…",
+      btnUnmask: "원복하기 →",
+      btnClearReply: "지우기",
+      msgNoVault: "이번 세션에 매핑이 없어요. 1단계에서 먼저 텍스트를 가리거나 redactbox-map.json을 가져오세요.",
+      msgEmptyReply: "먼저 AI 답변을 붙여넣으세요.",
+      msgNoTokens: "이 답변에서 아는 토큰을 찾지 못했어요. [EMAIL_1] 형태의 토큰이 들어간 답변을 붙여넣으세요.",
+      restoredTitle: "원복된 텍스트",
+      restoredCount: function (n) { return n + "개 토큰 로컬에서 원복"; },
+      unknownNote: function (n, list) { return "모르는 토큰 " + n + "개는 그대로 두었어요: " + list; },
+      btnCopyRestored: "원복된 텍스트 복사",
+      copiedRestored: "원복된 텍스트를 복사했어요",
+      vaultStatus: function (n) { return "토큰 " + n + "개 원복 준비됨"; },
+      vaultStatusEmpty: "불러온 매핑이 없어요 — 먼저 텍스트를 가리거나 redactbox-map.json을 가져오세요",
+      filesCount: function (n) { return "파일 " + n + "개"; },
+      tokenCount: function (n) { return n === 0 ? "개인정보 없음" : "토큰 " + n + "개"; },
+      toastNoFiles: "지원하는 파일(.csv, .txt, .md)이 없어요",
+      toastReadFail: "파일을 읽지 못했어요",
+      toastFilesMasked: function (n) { return "파일 " + n + "개를 로컬에서 가렸어요"; },
+      toastSkipped: function (n) { return "지원하지 않는 파일 " + n + "개는 건너뛰었어요"; },
+      sampleToast: "샘플을 불러왔어요 — 예시 이름을 사전에 추가했어요",
+      clearedToast: "지웠어요",
+      chip: {
+        EMAIL: function (n) { return "이메일 " + n; },
+        PHONE: function (n) { return "전화번호 " + n; },
+        CARD: function (n) { return "카드 " + n; },
+        KR_ID: function (n) { return "주민번호 " + n; },
+        SSN: function (n) { return "SSN " + n; },
+        ACCOUNT: function (n) { return "계좌 " + n; },
+        IP: function (n) { return "IP " + n; },
+        SECRET: function (n) { return "API 키 " + n; },
+        URL: function (n) { return "URL 토큰 " + n; },
+        NAME: function (n) { return "이름 " + n; },
+        COMPANY: function (n) { return "회사 " + n; },
+        PROJECT: function (n) { return "프로젝트 " + n; }
+      }
+    }
+  };
+
+  const COLOR_GROUP = {
+    EMAIL: "email", PHONE: "phone", CARD: "card", KR_ID: "id", SSN: "id",
+    ACCOUNT: "account", IP: "ip", SECRET: "secret", URL: "url",
+    NAME: "name", COMPANY: "name", PROJECT: "name"
+  };
+  const RULE_KEYS = ["email", "phone", "card", "rrn", "ssn", "account", "ip", "secret", "url", "custom"];
+
+  function $(id) { return document.getElementById(id); }
+  function T() { return I18N[state.lang] || I18N.en; }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  const store = {
+    get: function (k, fb) {
+      try { const v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); } catch (e) { return fb; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+  };
+  const sess = {
+    get: function (k, fb) {
+      try { const v = sessionStorage.getItem(k); return v === null ? fb : JSON.parse(v); } catch (e) { return fb; }
+    },
+    set: function (k, v) {
+      try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    },
+    remove: function (k) {
+      try { sessionStorage.removeItem(k); } catch (e) {}
+    }
+  };
+
+  function normaliseRules(raw) {
+    const out = {};
+    RULE_KEYS.forEach(function (k) { out[k] = !(raw && raw[k] === false); });
+    return out;
+  }
+  function normaliseDict(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = Object.create(null);
+    const out = [];
+    raw.forEach(function (d) {
+      if (!d || typeof d.text !== "string") return;
+      const text = d.text.trim().slice(0, 80);
+      if (!text) return;
+      const kind = d.kind === "company" ? "company" : d.kind === "project" ? "project" : "name";
+      const k = kind + "\u0000" + text.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ text: text, kind: kind });
+    });
+    return out;
+  }
+  function normaliseMappingList(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    raw.forEach(function (m) {
+      if (!m || typeof m.token !== "string" || typeof m.value !== "string") return;
+      const prefix = prefixFromToken(m.token);
+      if (!prefix) return;
+      out.push({ token: m.token, value: m.value, type: String(m.type || ""), prefix: prefix, whitelisted: !!m.whitelisted });
+    });
+    return out;
+  }
+  function normaliseWhitelist(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    raw.forEach(function (w) {
+      if (w && typeof w.prefix === "string" && typeof w.value === "string") out.push({ prefix: w.prefix, value: w.value });
+    });
+    return out;
+  }
+  function normaliseResult(r) {
+    if (!r || typeof r !== "object") return null;
+    if (typeof r.masked !== "string" || !Array.isArray(r.mapping) || !Array.isArray(r.matches)) return null;
+    const mapping = normaliseMappingList(r.mapping);
+    const matches = [];
+    r.matches.forEach(function (m) {
+      if (!m || typeof m.token !== "string" || typeof m.value !== "string") return;
+      if (typeof m.start !== "number" || typeof m.end !== "number") return;
+      const prefix = m.prefix || prefixFromToken(m.token);
+      matches.push({ start: m.start, end: m.end, type: String(m.type || ""), prefix: prefix, token: m.token, value: m.value, whitelisted: !!m.whitelisted });
+    });
+    const counts = {};
+    if (r.counts && typeof r.counts === "object") Object.keys(r.counts).forEach(function (k) { counts[k] = Number(r.counts[k]) || 0; });
+    const total = mapping.reduce(function (acc, m) { return acc + (m.whitelisted ? 0 : 1); }, 0);
+    return {
+      masked: r.masked, matches: matches, mapping: mapping, counts: counts,
+      total: total, occurrences: Number(r.occurrences) || 0,
+      detected: Number(r.detected) || matches.length,
+      sourceText: typeof r.sourceText === "string" ? r.sourceText : ""
+    };
+  }
+
+  let state = {
+    lang: store.get("redactbox_lang", "en") === "ko" ? "ko" : "en",
+    rules: normaliseRules(store.get("redactbox_rules", null)),
+    dict: normaliseDict(store.get("redactbox_dict", [])),
+    tab: sess.get("redactbox_tab", "mask"),
+    text: typeof sess.get("redactbox_src", "") === "string" ? sess.get("redactbox_src", "") : "",
+    reply: typeof sess.get("redactbox_reply", "") === "string" ? sess.get("redactbox_reply", "") : "",
+    whitelist: normaliseWhitelist(sess.get("redactbox_whitelist", [])),
+    importedMap: normaliseMappingList(sess.get("redactbox_imported_map", [])),
+    run: null,
+    unmasked: null,
+    audit: sess.get("redactbox_audit", null) && typeof sess.get("redactbox_audit", null) === "object" ? sess.get("redactbox_audit", null) : null
+  };
+  (function initRunFromSession() {
+    const saved = normaliseResult(sess.get("redactbox_result", null));
+    if (saved) state.run = { mode: "text", result: saved };
+  })();
+  if (["mask", "copy", "unmask"].indexOf(state.tab) < 0) state.tab = "mask";
+
+  function applyStaticLabels() {
+    const t = T();
+    const els = document.querySelectorAll("[data-i18n]");
+    for (let i = 0; i < els.length; i++) {
+      const k = els[i].getAttribute("data-i18n");
+      if (typeof t[k] === "string") els[i].textContent = t[k];
+    }
+    const phs = document.querySelectorAll("[data-i18n-ph]");
+    for (let i = 0; i < phs.length; i++) {
+      const k = phs[i].getAttribute("data-i18n-ph");
+      if (typeof t[k] === "string") phs[i].setAttribute("placeholder", t[k]);
+    }
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 2400);
+  }
+  function showMsg(id, msg) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideMsg(id) {
+    const el = $(id);
+    if (el) el.hidden = true;
+  }
+
+  function persistWhitelist() { sess.set("redactbox_whitelist", state.whitelist); }
+  function isWhitelisted(prefix, value) {
+    for (let i = 0; i < state.whitelist.length; i++) {
+      if (state.whitelist[i].prefix === prefix && state.whitelist[i].value === value) return true;
+    }
+    return false;
+  }
+
+  /* ---------- Derived data ---------- */
+  function runMappingList() {
+    if (!state.run) return [];
+    if (state.run.mode === "text") return (state.run.result.mapping || []).slice();
+    let all = [];
+    state.run.files.forEach(function (f) { all = all.concat(f.result.mapping || []); });
+    return mergeMappings(all);
+  }
+  function getVaultMapping() {
+    const all = runMappingList().concat(state.importedMap || []);
+    return mergeMappings(all);
+  }
+  function aggregateRunStats() {
+    const mapping = runMappingList();
+    const counts = {};
+    let total = 0;
+    mapping.forEach(function (m) { if (!m.whitelisted) { total++; counts[m.prefix] = (counts[m.prefix] || 0) + 1; } });
+    let occurrences = 0, files = 0;
+    if (state.run) {
+      if (state.run.mode === "text") occurrences = state.run.result.occurrences;
+      else { files = state.run.files.length; state.run.files.forEach(function (f) { occurrences += f.result.occurrences; }); }
+    }
+    return { counts: counts, total: total, occurrences: occurrences, files: files };
+  }
+  function currentFileView() {
+    if (!state.run) return null;
+    if (state.run.mode === "text") return { name: "", result: state.run.result };
+    const idx = Math.max(0, Math.min(state.run.files.length - 1, state.run.idx || 0));
+    const f = state.run.files[idx];
+    return { name: f.name, result: f.result };
+  }
+  function buildAuditFromRun() {
+    const now = new Date();
+    const id = "RB-" + String(now.getFullYear()).slice(2) + pad2(now.getMonth() + 1) + pad2(now.getDate()) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const stats = aggregateRunStats();
+    return { id: id, ts: now.toISOString(), total: stats.total, occurrences: stats.occurrences, counts: stats.counts };
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* ---------- Rendering ---------- */
+  function renderTabs() {
+    ["mask", "copy", "unmask"].forEach(function (t) {
+      const b = $("tab-" + t);
+      const active = state.tab === t;
+      if (b) {
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      }
+      const p = $("panel-" + t);
+      if (p) p.hidden = !active;
+    });
+  }
+
+  function renderRules() {
+    const el = $("rules-list");
+    if (!el) return;
+    const t = T();
+    el.innerHTML = RULE_KEYS.map(function (k) {
+      const on = state.rules[k] !== false;
+      const r = t.rules[k];
+      return '<label class="rule"><span class="rule-txt"><span class="rule-name">' + esc(r.name) + '</span><span class="rule-ex">' + esc(r.ex) + '</span></span><input type="checkbox" class="sw" data-rule="' + k + '"' + (on ? " checked" : "") + ' aria-label="' + esc(r.name) + '" /></label>';
+    }).join("");
+  }
+
+  function renderDict() {
+    const el = $("dict-list");
+    if (!el) return;
+    const t = T();
+    if (!state.dict.length) {
+      el.innerHTML = '<div class="dict-empty">' + esc(t.dictEmpty) + "</div>";
+      return;
+    }
+    el.innerHTML = state.dict.map(function (d, i) {
+      return '<span class="chip"><span class="kind">' + esc(t.kinds[d.kind] || t.kinds.name) + '</span><span class="chip-text">' + esc(d.text) + '</span><button type="button" data-dict-remove="' + i + '" aria-label="' + esc(t.removeAria) + " " + esc(d.text) + '">×</button></span>';
+    }).join("");
+  }
+
+  function summaryChipsFromCounts(counts) {
+    const t = T();
+    return PREFIX_ORDER.filter(function (p) { return (counts[p] || 0) > 0; }).map(function (p) {
+      return '<span class="sum-chip">' + esc(t.chip[p](counts[p])) + "</span>";
+    }).join("");
+  }
+
+  function highlightSource(text, r) {
+    const ms = (r.matches || []).slice().sort(function (a, b) { return a.start - b.start; });
+    let html = "", pos = 0;
+    for (let i = 0; i < ms.length; i++) {
+      const m = ms[i];
+      if (m.start < pos || m.end > text.length) continue;
+      html += esc(text.slice(pos, m.start));
+      const g = COLOR_GROUP[m.prefix] || "name";
+      if (m.whitelisted) {
+        html += '<mark class="hl g-' + g + '" style="opacity:.55;text-decoration:line-through">' + esc(text.slice(m.start, m.end)) + "</mark>";
+      } else {
+        html += '<mark class="hl g-' + g + '">' + esc(text.slice(m.start, m.end)) + "</mark>";
+      }
+      pos = m.end;
+    }
+    html += esc(text.slice(pos));
+    return html;
+  }
+
+  function highlightMasked(masked) {
+    const re = new RegExp(TOKEN_RE.source, "gi");
+    let m, html = "", last = 0;
+    while ((m = re.exec(masked)) !== null) {
+      html += esc(masked.slice(last, m.index));
+      const g = COLOR_GROUP[m[1].toUpperCase()] || "name";
+      html += '<span class="tk g-' + g + '">' + esc(m[0]) + "</span>";
+      last = m.index + m[0].length;
+    }
+    html += esc(masked.slice(last));
+    return html;
+  }
+
+  function highlightUnmasked(text, mapping) {
+    const map = Object.create(null);
+    (mapping || []).forEach(function (m) { map[String(m.token).toUpperCase()] = m; });
+    const re = new RegExp(TOKEN_RE.source, "gi");
+    let m, html = "", last = 0;
+    while ((m = re.exec(text)) !== null) {
+      html += esc(text.slice(last, m.index));
+      const key = ("[" + m[1] + "_" + m[2] + "]").toUpperCase();
+      const hit = map[key];
+      if (hit) {
+        const g = COLOR_GROUP[hit.prefix || prefixFromToken(hit.token)] || "name";
+        html += '<mark class="hl g-' + g + '">' + esc(hit.value) + "</mark>";
+      } else {
+        html += '<span class="tk tk-unknown">' + esc(m[0]) + "</span>";
+      }
+      last = m.index + m[0].length;
+    }
+    html += esc(text.slice(last));
+    return html;
+  }
+
+  function renderFileTabs() {
+    const el = $("file-tabs");
+    if (!el) return;
+    if (!state.run || state.run.mode !== "batch") { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    const t = T();
+    el.innerHTML = state.run.files.map(function (f, i) {
+      return '<button type="button" class="file-tab' + (i === state.run.idx ? " active" : "") + '" data-file-idx="' + i + '"><span class="file-name">' + esc(f.name) + '</span><span class="file-count">' + esc(t.tokenCount(f.result.total)) + "</span></button>";
+    }).join("");
+  }
+
+  function renderVault() {
+    const el = $("vault-list");
+    if (!el) return;
+    const t = T();
+    const merged = getVaultMapping();
+    if (!merged.length) {
+      el.innerHTML = '<div class="vault-empty">' + esc(t.vaultEmpty) + "</div>";
+      return;
+    }
+    const runTokens = Object.create(null);
+    runMappingList().forEach(function (m) { runTokens[m.token.toUpperCase()] = true; });
+    el.innerHTML = merged.map(function (m) {
+      const g = COLOR_GROUP[m.prefix] || "name";
+      const wl = !!m.whitelisted;
+      const inRun = !!runTokens[m.token.toUpperCase()];
+      let toggle;
+      if (inRun) {
+        // Sandbox: the per-token whitelist toggle is a Pro (full-version) extra.
+        toggle = '<a class="pro-chip" href="https://evesea.gumroad.com/l/redactbox" target="_blank" rel="noopener" data-pro="whitelist" title="' + esc(t.proWlHint) + '">Pro · ' + esc(t.proWlLabel) + '</a>';
+      } else {
+        toggle = '<span class="wl-imported">' + esc(t.importedTag) + "</span>";
+      }
+      return '<div class="vault-row' + (wl ? " is-wl" : "") + '"><div class="vault-main"><span class="vault-token tk g-' + g + '">' + esc(m.token) + '</span><span class="vault-val">' + esc(m.value) + '</span></div><div class="vault-actions">' + toggle + '<button type="button" class="btn-mini" data-copy-val="' + esc(m.token) + '">' + esc(t.btnCopyShort) + "</button></div></div>";
+    }).join("");
+  }
+
+  function stampOf(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleString(state.lang === "ko" ? "ko-KR" : "en-US", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return d.toISOString().slice(0, 16).replace("T", " "); }
+  }
+
+  function renderAudit() {
+    const r = state.run;
+    if (!r) return;
+    const t = T();
+    if (!state.audit || typeof state.audit !== "object") state.audit = buildAuditFromRun();
+    const stats = aggregateRunStats();
+    $("audit-line").textContent = t.auditLine(stats.total);
+    $("audit-meta").innerHTML = "<span>" + esc(t.auditReceipt) + " <b>" + esc(state.audit.id || "—") + "</b></span><span>" + esc(t.auditCreated) + " " + esc(stampOf(state.audit.ts)) + "</span>";
+    const parts = PREFIX_ORDER.filter(function (p) { return (stats.counts[p] || 0) > 0; }).map(function (p) {
+      return '<span class="audit-chip">' + esc(t.chip[p](stats.counts[p])) + "</span>";
+    });
+    $("audit-cats").innerHTML = parts.length ? '<span class="audit-k">' + esc(t.auditCats) + "</span>" + parts.join("") : "";
+  }
+
+  function auditPlainText() {
+    const t = T();
+    const stats = aggregateRunStats();
+    const a = state.audit || buildAuditFromRun();
+    const parts = PREFIX_ORDER.filter(function (p) { return (stats.counts[p] || 0) > 0; }).map(function (p) { return t.chip[p](stats.counts[p]); });
+    return [
+      "REDACTBOX · " + t.auditTitle.toUpperCase(),
+      (a.id || "") + " · " + stampOf(a.ts),
+      t.auditLine(stats.total),
+      parts.join(" · ")
+    ].filter(Boolean).join("\n");
+  }
+
+  function renderCopy() {
+    const has = !!state.run;
+    const copyEmpty = $("copy-empty");
+    const copyBody = $("copy-body");
+    if (copyEmpty) copyEmpty.hidden = has;
+    if (copyBody) copyBody.hidden = !has;
+    if (!has) {
+      $("hero-count").textContent = "0";
+      $("hero-summary").innerHTML = "";
+      return;
+    }
+    const t = T();
+    const stats = aggregateRunStats();
+    $("hero-count").textContent = String(stats.total);
+    let summary = summaryChipsFromCounts(stats.counts);
+    if (state.run.mode === "batch") summary += '<span class="sum-chip">' + esc(t.filesCount(stats.files)) + "</span>";
+    $("hero-summary").innerHTML = summary;
+    renderFileTabs();
+    const cur = currentFileView();
+    if (!cur) return;
+    const r = cur.result;
+    $("no-match-note").hidden = !(r.total === 0 && (r.matches || []).length === 0);
+    $("orig-hint").textContent = t.origHint(r.occurrences);
+    $("view-orig").innerHTML = highlightSource(r.sourceText != null && r.sourceText !== "" ? r.sourceText : state.text, r);
+    $("view-masked").innerHTML = highlightMasked(r.masked);
+    $("btn-save-combined").hidden = !(state.run.mode === "batch" && state.run.files.length > 1);
+    renderVault();
+    renderAudit();
+  }
+
+  function renderUnmaskStatus() {
+    const el = $("vault-status");
+    if (!el) return;
+    const t = T();
+    const n = getVaultMapping().length;
+    el.textContent = n ? t.vaultStatus(n) : t.vaultStatusEmpty;
+    el.classList.toggle("ok", n > 0);
+  }
+
+  function runUnmask(showMessages) {
+    const t = T();
+    const text = state.reply;
+    const mapping = getVaultMapping();
+    const card = $("unmask-result-card");
+    if (!text || !text.trim()) {
+      state.unmasked = null;
+      card.hidden = true;
+      if (showMessages) showMsg("unmask-msg", t.msgEmptyReply);
+      return;
+    }
+    if (!mapping.length) {
+      state.unmasked = null;
+      card.hidden = true;
+      if (showMessages) showMsg("unmask-msg", t.msgNoVault);
+      return;
+    }
+    const out = unmaskText(text, mapping);
+    state.unmasked = out;
+    if (out.restored === 0) {
+      card.hidden = true;
+      showMsg("unmask-msg", t.msgNoTokens);
+      return;
+    }
+    hideMsg("unmask-msg");
+    card.hidden = false;
+    $("restored-count").textContent = t.restoredCount(out.restored);
+    $("view-restored").innerHTML = highlightUnmasked(text, mapping);
+    const un = $("unknown-note");
+    if (out.unknown.length) {
+      un.hidden = false;
+      un.textContent = t.unknownNote(out.unknown.length, out.unknown.join(", "));
+    } else {
+      un.hidden = true;
+    }
+  }
+
+  function renderAll() {
+    applyStaticLabels();
+    renderRules();
+    renderDict();
+    renderTabs();
+    renderCopy();
+    renderUnmaskStatus();
+    runUnmask(false);
+  }
+
+  function setTab(t) {
+    if (["mask", "copy", "unmask"].indexOf(t) < 0) t = "mask";
+    state.tab = t;
+    sess.set("redactbox_tab", t);
+    renderTabs();
+    if (t === "copy") renderCopy();
+    if (t === "unmask") { renderUnmaskStatus(); runUnmask(false); }
+    hideCopySheet();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function updateLangButtons() {
+    const en = $("lang-en"), ko = $("lang-ko");
+    if (en) { en.classList.toggle("active", state.lang === "en"); en.setAttribute("aria-pressed", state.lang === "en" ? "true" : "false"); }
+    if (ko) { ko.classList.toggle("active", state.lang === "ko"); ko.setAttribute("aria-pressed", state.lang === "ko" ? "true" : "false"); }
+  }
+
+  function setLang(l) {
+    state.lang = l === "ko" ? "ko" : "en";
+    store.set("redactbox_lang", state.lang);
+    document.documentElement.lang = state.lang;
+    updateLangButtons();
+    hideMsg("mask-msg");
+    hideMsg("unmask-msg");
+    renderAll();
+  }
+
+  /* ---------- Masking actions ---------- */
+  function buildTextRun(text) {
+    const res = maskText(text, { rules: state.rules, dict: state.dict, whitelist: state.whitelist });
+    res.sourceText = text;
+    return res;
+  }
+
+  function doMask(goCopy) {
+    const text = state.text;
+    if (!text || !text.trim()) {
+      showMsg("mask-msg", T().msgEmptyText);
+      return;
+    }
+    hideMsg("mask-msg");
+    const res = buildTextRun(text);
+    state.run = { mode: "text", result: res };
+    state.audit = buildAuditFromRun();
+    sess.set("redactbox_result", res);
+    sess.set("redactbox_audit", state.audit);
+    if (state.reply && state.reply.trim()) runUnmask(false);
+    renderCopy();
+    renderUnmaskStatus();
+    if (goCopy) setTab("copy");
+  }
+
+  function rerunRun() {
+    if (!state.run) return;
+    if (state.run.mode === "text") {
+      const src = state.run.result && typeof state.run.result.sourceText === "string" ? state.run.result.sourceText : state.text;
+      if (!src || !src.trim()) return;
+      const res = buildTextRun(src);
+      state.run = { mode: "text", result: res };
+      state.audit = buildAuditFromRun();
+      sess.set("redactbox_result", res);
+      sess.set("redactbox_audit", state.audit);
+    } else {
+      const files = state.run.files.map(function (f) { return { name: f.name, text: f.sourceText != null ? f.sourceText : f.text }; });
+      const idx = state.run.idx || 0;
+      const out = maskFiles(files, { rules: state.rules, dict: state.dict, whitelist: state.whitelist });
+      state.run = { mode: "batch", files: out.files, idx: idx };
+      state.audit = buildAuditFromRun();
+    }
+  }
+
+  function toggleWhitelist(prefix, value) {
+    const t = T();
+    let added = false;
+    let idx = -1;
+    for (let i = 0; i < state.whitelist.length; i++) {
+      if (state.whitelist[i].prefix === prefix && state.whitelist[i].value === value) { idx = i; break; }
+    }
+    if (idx >= 0) state.whitelist.splice(idx, 1);
+    else { state.whitelist.push({ prefix: prefix, value: value }); added = true; }
+    persistWhitelist();
+    if (state.importedMap && state.importedMap.length) {
+      state.importedMap.forEach(function (m) { m.whitelisted = isWhitelisted(m.prefix, m.value); });
+      sess.set("redactbox_imported_map", state.importedMap);
+    }
+    if (state.run) rerunRun();
+    if (state.reply && state.reply.trim()) runUnmask(false);
+    renderCopy();
+    renderUnmaskStatus();
+    toast(added ? t.toastWhitelisted : t.toastMaskedBack);
+  }
+
+  function findMappingByToken(tok) {
+    const merged = getVaultMapping();
+    const k = String(tok || "").toUpperCase();
+    for (let i = 0; i < merged.length; i++) if (merged[i].token.toUpperCase() === k) return merged[i];
+    return null;
+  }
+
+  /* ---------- Copy / download helpers ---------- */
+  function selectElementText(el) {
+    if (!el) return;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+      if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    } catch (e) {}
+  }
+
+  function copyText(text, fallbackEl) {
+    // Copy is attempted with execCommand on a hidden textarea inside this tap.
+    // Where that is refused (in-app screens), the exact text is shown in a
+    // selectable sheet below so the user can press and hold to copy it.
+    return new Promise(function (resolve) {
+      let ok = false;
+      try { ok = legacyCopy(text); } catch (e) { ok = false; }
+      if (ok) {
+        hideCopySheet();
+        resolve(true);
+      } else {
+        showCopySheet(text);
+        resolve(false);
+      }
+    });
+  }
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = !!(document.execCommand && document.execCommand("copy")); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  function showCopySheet(text) {
+    const sheet = $("copy-sheet");
+    if (!sheet) return;
+    $("copy-sheet-text").textContent = text;
+    sheet.hidden = false;
+    const box = $("copy-sheet-text");
+    try { box.scrollIntoView({ block: "center" }); } catch (e) {}
+    selectElementText(box);
+  }
+  function hideCopySheet() {
+    const sheet = $("copy-sheet");
+    if (sheet) sheet.hidden = true;
+  }
+
+  function downloadBlob(blob, filename) {
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+  function downloadText(text, filename, mime) {
+    return downloadBlob(new Blob([text], { type: (mime || "text/plain") + ";charset=utf-8" }), filename);
+  }
+
+  /* ---------- Batch files ---------- */
+  function isAllowedFile(file) {
+    return !!file && /\.(csv|txt|md|markdown)$/i.test(String(file.name || ""));
+  }
+  function decodeBuffer(buf) {
+    if (typeof TextDecoder === "undefined") return "";
+    let text = null;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+    catch (e1) {
+      try { text = new TextDecoder("euc-kr").decode(buf); }
+      catch (e2) {
+        try { text = new TextDecoder("utf-8").decode(buf); } catch (e3) { text = ""; }
+      }
+    }
+    if (typeof text === "string" && text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    return text || "";
+  }
+  function readOneFile(file) {
+    return new Promise(function (resolve) {
+      try {
+        const reader = new FileReader();
+        reader.onload = function () { resolve({ name: file.name, text: decodeBuffer(reader.result) }); };
+        reader.onerror = function () { resolve(null); };
+        reader.readAsArrayBuffer(file);
+      } catch (e) { resolve(null); }
+    });
+  }
+  function handleFiles(fileList) {
+    const all = Array.prototype.slice.call(fileList || []);
+    const t = T();
+    const files = all.filter(isAllowedFile);
+    const skipped = all.length - files.length;
+    if (!files.length) { toast(t.toastNoFiles); return; }
+    if (skipped > 0) toast(t.toastSkipped(skipped));
+    Promise.all(files.map(readOneFile)).then(function (items) {
+      const ok = items.filter(function (x) { return x && typeof x.text === "string" && x.text.length >= 0; });
+      if (!ok.length) { toast(t.toastReadFail); return; }
+      const out = maskFiles(ok, { rules: state.rules, dict: state.dict, whitelist: state.whitelist });
+      state.run = { mode: "batch", files: out.files, idx: 0 };
+      state.audit = buildAuditFromRun();
+      sess.remove("redactbox_result");
+      sess.remove("redactbox_audit");
+      if (state.reply && state.reply.trim()) runUnmask(false);
+      renderCopy();
+      renderUnmaskStatus();
+      toast(t.toastFilesMasked(ok.length));
+      setTab("copy");
+    }).catch(function () { toast(t.toastReadFail); });
+  }
+
+  /* ---------- Import / export handlers ---------- */
+  function readTextFile(file, cb, fail) {
+    try {
+      const reader = new FileReader();
+      reader.onload = function () { cb(String(reader.result || "")); };
+      reader.onerror = function () { if (fail) fail(); };
+      reader.readAsText(file);
+    } catch (e) { if (fail) fail(); }
+  }
+  function handleMapFile(file) {
+    if (!file) return;
+    const t = T();
+    readTextFile(file, function (txt) {
+      const parsed = parseMapImport(txt);
+      if (!parsed.ok) { toast(t.toastMapImportFail); return; }
+      const cur = state.importedMap || [];
+      const merged = mergeMappings(parsed.mapping.concat(cur));
+      (parsed.whitelist || []).forEach(function (w) {
+        if (!isWhitelisted(w.prefix, w.value)) state.whitelist.push({ prefix: w.prefix, value: w.value });
+      });
+      state.importedMap = merged.map(function (m) {
+        return { token: m.token, value: m.value, type: m.type, prefix: m.prefix, whitelisted: isWhitelisted(m.prefix, m.value) };
+      });
+      sess.set("redactbox_imported_map", state.importedMap);
+      persistWhitelist();
+      if (state.run) rerunRun();
+      if (state.reply && state.reply.trim()) runUnmask(false);
+      renderCopy();
+      renderUnmaskStatus();
+      toast(t.toastMapImported(parsed.mapping.length));
+    }, function () { toast(t.toastMapImportFail); });
+  }
+  function handleDictFile(file) {
+    if (!file) return;
+    const t = T();
+    readTextFile(file, function (txt) {
+      const parsed = parseDictImport(txt);
+      if (!parsed.ok) { toast(t.toastDictImportFail); return; }
+      let added = 0;
+      parsed.entries.forEach(function (e) {
+        const dup = state.dict.some(function (d) { return d.kind === e.kind && d.text.toLowerCase() === e.text.toLowerCase(); });
+        if (dup) return;
+        state.dict.push({ text: e.text, kind: e.kind });
+        added++;
+      });
+      if (added > 0) {
+        store.set("redactbox_dict", state.dict);
+        renderDict();
+        if (state.run) { rerunRun(); renderCopy(); }
+      }
+      if (state.reply && state.reply.trim()) runUnmask(false);
+      toast(added > 0 ? t.toastDictImported(added) : t.toastDictExists);
+    }, function () { toast(t.toastDictImportFail); });
+  }
+
+  /* ---------- Event bindings ---------- */
+  $("lang-en").addEventListener("click", function () { setLang("en"); });
+  $("lang-ko").addEventListener("click", function () { setLang("ko"); });
+
+  ["mask", "copy", "unmask"].forEach(function (t) {
+    $("tab-" + t).addEventListener("click", function () { setTab(t); });
+  });
+
+  let srcTimer = null;
+  $("src-text").addEventListener("input", function (e) {
+    state.text = e.target.value;
+    hideMsg("mask-msg");
+    clearTimeout(srcTimer);
+    srcTimer = setTimeout(function () {
+      sess.set("redactbox_src", state.text);
+      if (state.run && state.run.mode === "text" && state.text.trim()) doMask(false);
+    }, 300);
+  });
+
+  let replyTimer = null;
+  $("reply-text").addEventListener("input", function (e) {
+    state.reply = e.target.value;
+    hideMsg("unmask-msg");
+    clearTimeout(replyTimer);
+    replyTimer = setTimeout(function () {
+      sess.set("redactbox_reply", state.reply);
+      if (state.reply.trim()) runUnmask(false);
+    }, 200);
+  });
+
+  $("btn-sample").addEventListener("click", function () {
+    const sample = SAMPLES[state.lang === "ko" ? "ko" : "en"];
+    $("src-text").value = sample.text;
+    state.text = sample.text;
+    sess.set("redactbox_src", state.text);
+    let added = 0;
+    sample.dict.forEach(function (d) {
+      const dup = state.dict.some(function (x) { return x.kind === d.kind && x.text.toLowerCase() === d.text.toLowerCase(); });
+      if (!dup) { state.dict.push({ text: d.text, kind: d.kind }); added++; }
+    });
+    if (added > 0) store.set("redactbox_dict", state.dict);
+    renderDict();
+    doMask(true);
+    toast(T().sampleToast);
+  });
+
+  $("btn-clear").addEventListener("click", function () {
+    $("src-text").value = "";
+    state.text = "";
+    sess.set("redactbox_src", "");
+    hideMsg("mask-msg");
+    toast(T().clearedToast);
+  });
+
+  $("rules-list").addEventListener("change", function (e) {
+    const tg = e.target;
+    if (!tg || !tg.getAttribute || !tg.getAttribute("data-rule")) return;
+    const k = tg.getAttribute("data-rule");
+    state.rules[k] = !!tg.checked;
+    store.set("redactbox_rules", state.rules);
+    if (state.run) {
+      rerunRun();
+      renderCopy();
+      renderUnmaskStatus();
+      if (state.reply && state.reply.trim()) runUnmask(false);
+    }
+  });
+
+  $("dict-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const inp = $("dict-input");
+    const text = String(inp.value || "").trim().replace(/\s+/g, " ").slice(0, 80);
+    if (!text) { inp.focus(); return; }
+    const kind = $("dict-kind").value === "company" ? "company" : $("dict-kind").value === "project" ? "project" : "name";
+    const dup = state.dict.some(function (d) { return d.kind === kind && d.text.toLowerCase() === text.toLowerCase(); });
+    if (dup) { toast(T().toastDictExists); return; }
+    state.dict.push({ text: text, kind: kind });
+    store.set("redactbox_dict", state.dict);
+    inp.value = "";
+    renderDict();
+    if (state.run) { rerunRun(); renderCopy(); }
+    if (state.reply && state.reply.trim()) runUnmask(false);
+    toast(T().toastDictAdded.replace("{t}", text));
+  });
+
+  $("dict-list").addEventListener("click", function (e) {
+    const b = e.target && e.target.closest ? e.target.closest("button[data-dict-remove]") : null;
+    if (!b) return;
+    const i = parseInt(b.getAttribute("data-dict-remove"), 10);
+    if (!(i >= 0 && i < state.dict.length)) return;
+    state.dict.splice(i, 1);
+    store.set("redactbox_dict", state.dict);
+    renderDict();
+    if (state.run) { rerunRun(); renderCopy(); }
+    if (state.reply && state.reply.trim()) runUnmask(false);
+    toast(T().toastDictRemoved);
+  });
+
+  $("btn-export-dict").addEventListener("click", function () {
+    if (!state.dict.length) { toast(T().toastNoDict); return; }
+    const data = buildDictExport(state.dict);
+    const ok = downloadText(JSON.stringify(data, null, 2), "redactbox-dictionary.json", "application/json");
+    toast(ok ? T().toastDictExported : T().copyFallback);
+  });
+  $("btn-import-dict").addEventListener("click", function () { $("dict-file-input").click(); });
+  $("dict-file-input").addEventListener("change", function (e) {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    handleDictFile(f);
+  });
+
+  $("btn-mask").addEventListener("click", function () { doMask(true); });
+
+  $("btn-go-step1").addEventListener("click", function () { setTab("mask"); });
+  $("btn-next").addEventListener("click", function () { setTab("unmask"); try { $("reply-text").focus(); } catch (e) {} });
+
+  $("file-tabs").addEventListener("click", function (e) {
+    const b = e.target && e.target.closest ? e.target.closest("button[data-file-idx]") : null;
+    if (!b || !state.run || state.run.mode !== "batch") return;
+    const i = parseInt(b.getAttribute("data-file-idx"), 10);
+    if (i >= 0 && i < state.run.files.length) { state.run.idx = i; renderCopy(); }
+  });
+
+  $("vault-list").addEventListener("click", function (e) {
+    const cp = e.target && e.target.closest ? e.target.closest("button[data-copy-val]") : null;
+    if (cp) {
+      const m = findMappingByToken(cp.getAttribute("data-copy-val"));
+      if (m) {
+        copyText(m.value, null).then(function (ok) { toast(ok ? T().copiedValue : T().copyFallback); });
+      }
+    }
+  });
+
+  $("btn-copy-prompt").addEventListener("click", function () {
+    const cur = currentFileView();
+    if (!cur) return;
+    const text = withSafePrompt(cur.result.masked, state.lang);
+    copyText(text, $("view-masked")).then(function (ok) { toast(ok ? T().copiedPrompt : T().copyFallback); });
+  });
+  $("btn-copy-masked").addEventListener("click", function () {
+    const cur = currentFileView();
+    if (!cur) return;
+    copyText(cur.result.masked, $("view-masked")).then(function (ok) { toast(ok ? T().copiedMasked : T().copyFallback); });
+  });
+  $("btn-save-txt").addEventListener("click", function () {
+    const cur = currentFileView();
+    if (!cur) return;
+    const base = cur.name ? cur.name.replace(/\.[^.]+$/, "") : "redactbox-masked-" + new Date().toISOString().slice(0, 10);
+    const ok = downloadText(cur.result.masked, base + ".masked.txt", "text/plain");
+    toast(ok ? T().toastSavedTxt : T().copyFallback);
+  });
+  $("btn-save-combined").addEventListener("click", function () {
+    if (!state.run || state.run.mode !== "batch") return;
+    const parts = state.run.files.map(function (f) { return "===== " + f.name + " =====\n" + f.result.masked; });
+    const ok = downloadText(parts.join("\n\n"), "redactbox-masked-all-" + new Date().toISOString().slice(0, 10) + ".txt", "text/plain");
+    toast(ok ? T().toastSavedCombined : T().copyFallback);
+  });
+
+  /* Pro extras (vault JSON export/import and audit-receipt export) are not wired in the
+     free sandbox — their buttons are plain links to the full version on Gumroad. */
+
+  $("btn-unmask").addEventListener("click", function () { runUnmask(true); });
+  $("btn-clear-reply").addEventListener("click", function () {
+    $("reply-text").value = "";
+    state.reply = "";
+    state.unmasked = null;
+    sess.set("redactbox_reply", "");
+    hideMsg("unmask-msg");
+    $("unmask-result-card").hidden = true;
+    toast(T().clearedToast);
+  });
+  $("btn-copy-restored").addEventListener("click", function () {
+    if (!state.unmasked) return;
+    copyText(state.unmasked.text, $("view-restored")).then(function (ok) { toast(ok ? T().copiedRestored : T().copyFallback); });
+  });
+  $("btn-copy-sheet-close").addEventListener("click", function () { hideCopySheet(); });
+
+  /* Batch file scrub (CSV / TXT / MD) is a Pro extra — the sandbox card links to Gumroad
+     instead of a dropzone, so there are no file pickers or drag-and-drop handlers here. */
+
+  /* ---------- Boot: preload the fake sample so the first click already masks something ---------- */
+  document.documentElement.lang = state.lang;
+  (function preloadSandboxSample() {
+    if (state.text && state.text.trim()) return;
+    const sample = SAMPLES[state.lang === "ko" ? "ko" : "en"];
+    state.text = sample.text;
+    let added = 0;
+    sample.dict.forEach(function (d) {
+      const dup = state.dict.some(function (x) { return x.kind === d.kind && x.text.toLowerCase() === d.text.toLowerCase(); });
+      if (!dup) { state.dict.push({ text: d.text, kind: d.kind }); added++; }
+    });
+    if (added > 0) store.set("redactbox_dict", state.dict);
+  })();
+  $("src-text").value = state.text;
+  $("reply-text").value = state.reply;
+  updateLangButtons();
+  renderAll();
+})();
+</script>
+</body>
+</html>
